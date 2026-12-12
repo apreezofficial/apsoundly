@@ -216,6 +216,17 @@ interface SoundInfo {
     description: string;
     duration: number;
 }
+interface SoundsStatus {
+    /** Whether this browser has Web Audio at all. */
+    supported: boolean;
+    /** The audio context's state: "running" means sounds can play. "none" means it has not been created yet (nothing has been pressed). */
+    state: "none" | "running" | "suspended" | "interrupted" | "closed";
+    /** True once a tap, click or key press has allowed audio. */
+    unlocked: boolean;
+    muted: boolean;
+    volume: number;
+    pack: PackName;
+}
 interface SpeakOptions {
     rate?: number;
     pitch?: number;
@@ -227,6 +238,8 @@ interface Sounds {
     play(name: SoundName | (string & {}), options?: PlayOptions): boolean;
     /** Call from a click or key press so the browser allows audio. `attach()` does this for you. */
     unlock(): void;
+    /** Why might sound not be playing? Reports the audio state, mute, volume and pack. */
+    status(): SoundsStatus;
     mute(): void;
     unmute(): void;
     toggleMuted(): boolean;
@@ -265,4 +278,4 @@ declare function createSounds(options?: SoundsOptions): Sounds;
 declare const sounds: Sounds;
 
 export { DEFAULT_SELECTOR, PACKS, SOUNDS, attachDom, createSounds, sounds };
-export type { AttachOptions, Category, Env, Fx, NoiseSpec, Pack, PackName, PlayOptions, SoundDef, SoundInfo, SoundName, Sounds, SoundsOptions, SpeakOptions, ToneSpec };
+export type { AttachOptions, Category, Env, Fx, NoiseSpec, Pack, PackName, PlayOptions, SoundDef, SoundInfo, SoundName, Sounds, SoundsOptions, SoundsStatus, SpeakOptions, ToneSpec };

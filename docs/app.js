@@ -116,13 +116,24 @@
   };
   sounds.attach(document, { hover: false }); // dogfooding: the whole page clicks
 
+  /* If audio will not play, say why instead of failing silently. */
+  function whyQuiet() {
+    const st = sounds.status();
+    if (!st.supported) return "This browser has no Web Audio, so sounds cannot play here.";
+    if (st.muted) return "Sounds are off. Use the speaker button.";
+    if (st.volume === 0) return "The volume is at zero.";
+    if (st.state !== "running") return "Audio is locked. Tap again. On iPhone, also switch off the silent switch.";
+    return null;
+  }
   function play(name, opts) {
     if (sounds.isMuted()) { toast("Sounds are off. Use the speaker button.", true); return false; }
     sounds.unlock();
     const ok = sounds.play(name, opts);
-    if (!ok) setTimeout(() => sounds.play(name, opts), 60); // the very first press also unlocks audio
+    if (!ok) setTimeout(() => { if (!sounds.play(name, opts)) { const m = whyQuiet(); if (m) toast(m, true); } }, 60); // the very first press also unlocks audio
     return ok;
   }
+  // After the first press, check that the browser really let audio through.
+  addEventListener("pointerdown", () => setTimeout(() => { const m = whyQuiet(); if (m && !sounds.isMuted()) toast(m, true); }, 600), { once: true, capture: true });
 
   /* ---------- nav flips to its light style once the hero is behind it ---------- */
   const nav = $("#nav"), hero = $(".hero");

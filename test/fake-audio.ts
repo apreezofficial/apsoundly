@@ -11,7 +11,7 @@ export class FakeNode { connect<T>(n: T) { return n; } }
 export class FakeOsc extends FakeNode { type = "sine"; frequency = new FakeParam(); started: number[] = []; stopped: number[] = []; start(t: number) { this.started.push(t); } stop(t: number) { this.stopped.push(t); } }
 export class FakeGain extends FakeNode { gain = new FakeParam(); }
 export class FakeFilter extends FakeNode { type = ""; Q = { value: 1 }; frequency = new FakeParam(); }
-export class FakeSrc extends FakeNode { buffer: unknown = null; started: number[] = []; start(t: number) { this.started.push(t); } }
+export class FakeSrc extends FakeNode { buffer: unknown = null; connect<T>(n: T) { return n; } started: number[] = []; start(t: number) { this.started.push(t); } }
 
 export class FakeCtx {
   state: "running" | "suspended" | "closed" = "running";
@@ -29,10 +29,12 @@ export class FakeCtx {
   createGain() { const g = new FakeGain(); this.gains.push(g); return g; }
   createBiquadFilter() { const f = new FakeFilter(); this.filters.push(f); return f; }
   createBufferSource() { const s = new FakeSrc(); this.sources.push(s); return s; }
-  createBuffer(_c: number, len: number) { return { getChannelData: () => new Float32Array(len) }; }
+  createBuffer(_c: number, len: number) { return { length: len, getChannelData: () => new Float32Array(len) }; }
   createDynamicsCompressor() { this.compressors++; return new FakeNode(); }
   /** Everything the engine scheduled. */
-  get scheduled() { return this.oscillators.length + this.sources.length; }
+  get scheduled() { return this.oscillators.length + this.sources.filter((s) => ((s.buffer as { length?: number } | null)?.length ?? 0) > 1).length; }
+  /** The silent one-frame buffer used to unlock Safari and iPhone. */
+  get primers() { return this.sources.filter((s) => ((s.buffer as { length?: number } | null)?.length ?? 0) === 1).length; }
 }
 
 export const fake = () => new FakeCtx() as unknown as FakeCtx & BaseAudioContext;

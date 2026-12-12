@@ -1,6 +1,6 @@
 {
   "name": "apsoundly",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Tiny, zero-dependency UI sound effects for the web: clicks, hovers, success, errors, notifications. Synthesized with Web Audio, no audio files. Built after repeating the same sounds in 6 or 7 projects.",
   "keywords": [
     "ui sounds",

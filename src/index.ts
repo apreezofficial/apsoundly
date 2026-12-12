@@ -1,7 +1,7 @@
 import { createSounds } from "./engine";
 
 export { createSounds } from "./engine";
-export type { PlayOptions, SoundInfo, Sounds, SoundsOptions, SpeakOptions } from "./engine";
+export type { PlayOptions, SoundInfo, Sounds, SoundsOptions, SoundsStatus, SpeakOptions } from "./engine";
 export { SOUNDS } from "./catalog";
 export type { Category, Env, Fx, NoiseSpec, SoundDef, SoundName, ToneSpec } from "./catalog";
 export { PACKS } from "./packs";

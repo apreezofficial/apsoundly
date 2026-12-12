@@ -213,6 +213,7 @@ function createSounds(options = {}) {
   let master = null;
   let masterFor = null;
   let unlocked = !!options.context;
+  let primed = null;
   const emit = () => listeners.forEach((l) => l());
   const save = () => {
     if (!persist || typeof window === "undefined" || typeof localStorage === "undefined") return;
@@ -303,8 +304,9 @@ function createSounds(options = {}) {
       if (!c) return false;
       const state = c.state;
       if (state === "closed") return false;
-      if (state !== "running" && !(unlocked && state === "suspended")) return false;
-      if (state === "suspended" && "resume" in c) void c.resume().catch(() => {
+      const resumable = state === "suspended" || state === "interrupted";
+      if (state !== "running" && !(unlocked && resumable)) return false;
+      if (resumable && "resume" in c) void c.resume().catch(() => {
       });
       const t = nowMs();
       if (t - (last.get(name) ?? -Infinity) < throttle) return false;
@@ -321,8 +323,25 @@ function createSounds(options = {}) {
     unlock() {
       unlocked = true;
       const c = audio();
-      if (c && "resume" in c && c.state === "suspended") void c.resume().catch(() => {
+      if (!c) return;
+      const state = c.state;
+      if ("resume" in c && (state === "suspended" || state === "interrupted")) void c.resume().catch(() => {
       });
+      if (primed !== c && owned) {
+        primed = c;
+        try {
+          const src = c.createBufferSource();
+          src.buffer = c.createBuffer(1, 1, 22050);
+          src.connect(c.destination);
+          src.start(0);
+        } catch {
+        }
+      }
+    },
+    status() {
+      hydrate();
+      const has = typeof window !== "undefined" && !!(window.AudioContext ?? window.webkitAudioContext);
+      return { supported: has || !!ctx, state: ctx ? ctx.state : "none", unlocked, muted, volume, pack };
     },
     mute() {
       hydrate();
@@ -414,6 +433,7 @@ function createSounds(options = {}) {
         master = null;
         masterFor = null;
         unlocked = false;
+        primed = null;
       }
       last.clear();
     }

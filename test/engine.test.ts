@@ -126,6 +126,58 @@ describe("browser audio lock", () => {
   });
 });
 
+describe("unlocking audio on Safari and iPhone", () => {
+  class Locked extends FakeCtx { state: "running" | "suspended" | "closed" = "suspended"; }
+  const made: FakeCtx[] = [];
+  beforeEach(() => { made.length = 0; (window as unknown as { AudioContext: unknown }).AudioContext = class extends Locked { constructor() { super(); made.push(this); } }; });
+
+  it("starts a silent one-frame sound inside the tap, only once per context", () => {
+    const s = createSounds({ persist: false, throttleMs: 0 });
+    s.unlock(); s.unlock(); s.unlock();
+    expect(made.length).toBe(1);
+    expect(made[0].primers).toBe(1);
+    expect(made[0].scheduled).toBe(0); // priming is silent: it is not a played sound
+    expect(made[0].resume).toHaveBeenCalled();
+  });
+
+  it("primes a fresh context after destroy()", () => {
+    const s = createSounds({ persist: false, throttleMs: 0 });
+    s.unlock(); s.destroy(); s.unlock();
+    expect(made.length).toBe(2);
+    expect(made[1].primers).toBe(1);
+  });
+
+  it("does not prime a context you supplied yourself", () => {
+    const ctx = fake();
+    createSounds({ context: ctx, persist: false }).unlock();
+    expect(ctx.primers).toBe(0);
+  });
+
+  it('treats Safari\'s "interrupted" state like suspended: it resumes and plays once unlocked', () => {
+    const s = createSounds({ persist: false, throttleMs: 0 });
+    expect(s.play("click")).toBe(false); // nothing has been pressed yet
+    s.unlock();
+    (made[0] as unknown as { state: string }).state = "interrupted";
+    expect(s.play("click")).toBe(true);
+    expect(made[0].resume).toHaveBeenCalled();
+  });
+
+  it("reports why audio might be silent through status()", () => {
+    const s = createSounds({ persist: false, throttleMs: 0 });
+    expect(s.status()).toMatchObject({ supported: true, state: "none", unlocked: false, muted: false });
+    s.unlock();
+    expect(s.status().unlocked).toBe(true);
+    expect(s.status().state).toBe("running"); // the fake resumes immediately
+    s.mute(); s.setVolume(0.2); s.setPack("soft");
+    expect(s.status()).toMatchObject({ muted: true, volume: 0.2, pack: "soft" });
+  });
+
+  it("status() says unsupported when the browser has no Web Audio", () => {
+    delete (window as unknown as { AudioContext?: unknown }).AudioContext;
+    expect(createSounds({ persist: false }).status()).toMatchObject({ supported: false, state: "none" });
+  });
+});
+
 describe("environments without a browser", () => {
   it("never touches localStorage when there is no window (server rendering)", () => {
     const get = vi.spyOn(Storage.prototype, "getItem"), set = vi.spyOn(Storage.prototype, "setItem");

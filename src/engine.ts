@@ -38,6 +38,18 @@ export interface SoundInfo {
   duration: number;
 }
 
+export interface SoundsStatus {
+  /** Whether this browser has Web Audio at all. */
+  supported: boolean;
+  /** The audio context's state: "running" means sounds can play. "none" means it has not been created yet (nothing has been pressed). */
+  state: "none" | "running" | "suspended" | "interrupted" | "closed";
+  /** True once a tap, click or key press has allowed audio. */
+  unlocked: boolean;
+  muted: boolean;
+  volume: number;
+  pack: PackName;
+}
+
 export interface SpeakOptions { rate?: number; pitch?: number; lang?: string; volume?: number }
 
 export interface Sounds {
@@ -45,6 +57,8 @@ export interface Sounds {
   play(name: SoundName | (string & {}), options?: PlayOptions): boolean;
   /** Call from a click or key press so the browser allows audio. `attach()` does this for you. */
   unlock(): void;
+  /** Why might sound not be playing? Reports the audio state, mute, volume and pack. */
+  status(): SoundsStatus;
   mute(): void;
   unmute(): void;
   toggleMuted(): boolean;
@@ -93,6 +107,7 @@ export function createSounds(options: SoundsOptions = {}): Sounds {
   let master: GainNode | null = null;
   let masterFor: BaseAudioContext | null = null;
   let unlocked = !!options.context; // a context you pass in is yours to drive (an offline context renders on demand)
+  let primed: BaseAudioContext | null = null; // the context we already started a silent sound on
 
   const emit = () => listeners.forEach((l) => l());
   const save = () => {
@@ -179,11 +194,13 @@ export function createSounds(options: SoundsOptions = {}): Sounds {
       if (!sound) return false;
       const c = audio();
       if (!c) return false;
-      const state = (c as AudioContext).state;
+      const state = (c as AudioContext).state as string;
       if (state === "closed") return false;
+      // Safari reports "interrupted" (a phone call, the tab was backgrounded) and recovers like "suspended".
+      const resumable = state === "suspended" || state === "interrupted";
       // Before the first tap or key press the browser keeps audio locked; playing then would queue sounds and release them all at once.
-      if (state !== "running" && !(unlocked && state === "suspended")) return false;
-      if (state === "suspended" && "resume" in c) void (c as AudioContext).resume().catch(() => {});
+      if (state !== "running" && !(unlocked && resumable)) return false;
+      if (resumable && "resume" in c) void (c as AudioContext).resume().catch(() => {});
       const t = nowMs();
       if (t - (last.get(name) ?? -Infinity) < throttle) return false;
       last.set(name, t);
@@ -199,7 +216,24 @@ export function createSounds(options: SoundsOptions = {}): Sounds {
     unlock() {
       unlocked = true;
       const c = audio();
-      if (c && "resume" in c && (c as AudioContext).state === "suspended") void (c as AudioContext).resume().catch(() => {});
+      if (!c) return;
+      const state = (c as AudioContext).state as string;
+      if ("resume" in c && (state === "suspended" || state === "interrupted")) void (c as AudioContext).resume().catch(() => {});
+      // iPhone and Safari only unlock audio when a sound is started inside the tap itself. A silent one-frame buffer does that, once per context.
+      if (primed !== c && owned) {
+        primed = c;
+        try {
+          const src = c.createBufferSource();
+          src.buffer = c.createBuffer(1, 1, 22050);
+          src.connect(c.destination);
+          src.start(0);
+        } catch { /* nothing to prime */ }
+      }
+    },
+    status() {
+      hydrate();
+      const has = typeof window !== "undefined" && !!(window.AudioContext ?? (window as unknown as { webkitAudioContext?: unknown }).webkitAudioContext);
+      return { supported: has || !!ctx, state: ctx ? ((ctx as AudioContext).state as SoundsStatus["state"]) : "none", unlocked, muted, volume, pack };
     },
     mute() { hydrate(); if (!muted) { muted = true; save(); emit(); } },
     unmute() { hydrate(); if (muted) { muted = false; save(); emit(); } },
@@ -250,7 +284,7 @@ export function createSounds(options: SoundsOptions = {}): Sounds {
     },
     destroy() {
       if (ctx && owned && "close" in ctx) void (ctx as AudioContext).close().catch(() => {});
-      if (owned) { ctx = null; master = null; masterFor = null; unlocked = false; }
+      if (owned) { ctx = null; master = null; masterFor = null; unlocked = false; primed = null; }
       last.clear();
     },
   };

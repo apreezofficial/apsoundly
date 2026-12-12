@@ -249,6 +249,24 @@ const buffer = await ctx.startRendering();
 - **Overlapping sounds don't clip:** the output goes through a compressor, and the same sound is throttled (35 ms by default).
 - **One player per page** is the norm. `import { sounds } from "apsoundly"` is a ready-made shared one, and the React hooks use it unless you pass a provider.
 
+## Troubleshooting: no sound
+
+Ask the player what it sees:
+
+```js
+sounds.status();
+// { supported: true, state: "running", unlocked: true, muted: false, volume: 0.55, pack: "classic" }
+```
+
+| What you see | Why, and the fix |
+| --- | --- |
+| `state: "none"` or `unlocked: false` | Nothing has been tapped yet. Browsers keep audio locked until a tap, click or key press. `attach()` and `SoundsProvider` unlock it for you. |
+| `state: "suspended"` or `"interrupted"` | The browser has not allowed audio yet (or Safari paused it). Tap again. |
+| `muted: true` | The user, or an earlier visit, muted it. It is saved in `localStorage`. Call `sounds.unmute()` or clear the `apsoundly` key. |
+| `volume: 0` | The saved volume is zero. Call `sounds.setVolume(0.55)`. |
+| `supported: false` | This browser has no Web Audio. |
+| All fine, still silent | **iPhone:** switch off the silent (ring) switch, since Web Audio follows it. Also check the device volume, the tab is not muted, and Bluetooth output. |
+
 ## Development
 
 ```bash
