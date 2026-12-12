@@ -1,4 +1,4 @@
-/* apsoundly landing page. Uses the library itself for every sound, and to render the waveforms you see. */
+/* apsoundly landing page. Every sound, and every waveform you see, comes from the library itself. */
 (() => {
   const { createSounds, PACKS } = window.Apsoundly;
   const $ = (s, r = document) => r.querySelector(s);
@@ -9,16 +9,18 @@
   const CATS = { clicks: "Clicks", hover: "Hover", feedback: "Feedback", notifications: "Notifications", motion: "Motion", commerce: "Commerce", games: "Games", security: "Security" };
   const catalog = sounds.list();
   const byName = Object.fromEntries(catalog.map((s) => [s.name, s]));
+  const PACK_ORDER = Object.keys(PACKS);
 
   /* ---------- waveforms, rendered offline from the real sounds ---------- */
   const SR = 22050, BARS = 96;
-  const peaks = new Map();
   const rng = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  async function renderPeaks(name, pack) {
-    const key = pack + ":" + name;
-    if (peaks.has(key)) return peaks.get(key);
-    const off = new OfflineAudioContext(1, Math.ceil(SR * (byName[name].duration * 1.7 + 0.5)), SR);
-    createSounds({ context: off, persist: false, pack, throttleMs: 0, random: rng(7) }).play(name);
+  const cache = new Map();
+  async function renderDef(cacheKey, name, pack, duration, register) {
+    if (cacheKey && cache.has(cacheKey)) return cache.get(cacheKey);
+    const off = new OfflineAudioContext(1, Math.ceil(SR * (duration * 1.7 + 0.5)), SR);
+    const s = createSounds({ context: off, persist: false, pack, throttleMs: 0, random: rng(7) });
+    if (register) s.register(name, register);
+    s.play(name);
     const data = (await off.startRendering()).getChannelData(0);
     let end = data.length - 1;
     while (end > 0 && Math.abs(data[end]) < 0.003) end--;
@@ -31,134 +33,275 @@
       out[i] = m; max = Math.max(max, m);
     }
     if (max > 0) for (let i = 0; i < BARS; i++) out[i] /= max;
-    peaks.set(key, out);
+    if (cacheKey) cache.set(cacheKey, out);
     return out;
   }
+  const peaksFor = (name, pack = sounds.getPack()) => renderDef(`${pack}:${name}`, name, pack, byName[name].duration);
   const flat = new Float32Array(BARS).fill(0.08);
 
-  function draw(canvas, pk, progress = -1, boost = 1) {
+  const THEMES = {
+    night: { on: ["#8aa4ff", "#d3b8ff"], off: "rgba(255,255,255,.2)", idle: "rgba(170,188,255,.55)" },
+    light: { on: ["#5b5bf5", "#8b5cf6"], off: "rgba(12,18,52,.13)", idle: "rgba(91,91,245,.5)" },
+  };
+  function draw(canvas, pk, progress = -1, theme = "light") {
     const dpr = Math.min(devicePixelRatio || 1, 2), w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
-    const g = canvas.getContext("2d");
+    const g = canvas.getContext("2d"), T = THEMES[theme];
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
-    const n = pk.length, gap = Math.max(1.5, w / 260), bw = Math.max(1.5, (w - gap * (n - 1)) / n);
+    const n = pk.length, gap = Math.max(1.5, w / 280), bw = Math.max(1.5, (w - gap * (n - 1)) / n);
     const grad = g.createLinearGradient(0, 0, w, 0);
-    grad.addColorStop(0, "#a78bfa"); grad.addColorStop(1, "#22d3ee");
+    grad.addColorStop(0, T.on[0]); grad.addColorStop(1, T.on[1]);
     for (let i = 0; i < n; i++) {
-      const played = progress >= 0 && i / n <= progress;
-      const a = Math.max(0.05, pk[i] * boost) * h * 0.46, x = i * (bw + gap);
-      g.fillStyle = played ? grad : progress >= 0 ? "rgba(255,255,255,.2)" : "rgba(167,139,250,.5)";
+      const a = Math.max(0.05, pk[i]) * h * 0.46, x = i * (bw + gap);
+      g.fillStyle = progress >= 0 ? (i / n <= progress ? grad : T.off) : T.idle;
       g.beginPath();
       if (g.roundRect) g.roundRect(x, h / 2 - a, bw, a * 2, Math.min(bw / 2, 3)); else g.rect(x, h / 2 - a, bw, a * 2);
       g.fill();
     }
   }
+  /* sweep a playhead across a canvas for the length of the sound */
+  function sweep(canvas, pk, seconds, theme) {
+    cancelAnimationFrame(canvas._raf);
+    if (reduced) { draw(canvas, pk, 1, theme); setTimeout(() => draw(canvas, pk, -1, theme), seconds * 1000); return; }
+    const t0 = performance.now();
+    const tick = (t) => {
+      const p = (t - t0) / 1000 / seconds;
+      if (p >= 1) { draw(canvas, pk, -1, theme); return; }
+      draw(canvas, pk, p, theme);
+      canvas._raf = requestAnimationFrame(tick);
+    };
+    canvas._raf = requestAnimationFrame(tick);
+  }
 
-  /* ---------- "now playing" toast ---------- */
+  /* ---------- small helpers: toast, copy ---------- */
   const nowEl = $("#now");
   let nowTimer;
-  const toast = (text, muted) => {
-    nowEl.textContent = text; nowEl.hidden = false; nowEl.classList.toggle("muted-note", !!muted);
-    clearTimeout(nowTimer); nowTimer = setTimeout(() => (nowEl.hidden = true), 1500);
-  };
-
-  /* ---------- the hero scope ---------- */
-  const scopeCanvas = $("#hero-canvas");
-  const scope = { name: "success", pk: flat, start: -1e9, dur: 1 };
-  let visible = true;
-  function scopeFrame(t) {
-    const age = (t - scope.start) / 1000;
-    if (age < scope.dur) draw(scopeCanvas, scope.pk, age / scope.dur, 1);
-    else if (reduced) draw(scopeCanvas, scope.pk, -1, 0.9);
-    else {
-      const pk = Float32Array.from(scope.pk, (v, i) => v * 0.55 + 0.06 + 0.07 * Math.sin(t / 520 + i * 0.4));
-      draw(scopeCanvas, pk, -1, 1);
+  const toast = (text, off) => { nowEl.textContent = text; nowEl.hidden = false; nowEl.classList.toggle("off", !!off); clearTimeout(nowTimer); nowTimer = setTimeout(() => (nowEl.hidden = true), 1500); };
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); } catch {
+      const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove();
     }
-    if (visible && !reduced) requestAnimationFrame(scopeFrame);
   }
-  new IntersectionObserver(([e]) => { const was = visible; visible = e.isIntersecting; if (visible && !was) requestAnimationFrame(scopeFrame); }).observe($(".hero"));
+  function flashDone(el, label) {
+    const old = el.textContent;
+    el.classList.add("done"); if (label) el.textContent = label;
+    setTimeout(() => { el.classList.remove("done"); if (label) el.textContent = old; }, 1400);
+  }
 
-  const setScope = async (name) => {
-    scope.name = name; $("#scope-name").textContent = name; $("#scope-pack").textContent = PACKS[sounds.getPack()].label;
-    scope.pk = await renderPeaks(name, sounds.getPack());
-    scope.dur = byName[name].duration * 1.15 + 0.1; scope.start = performance.now();
-    if (reduced) requestAnimationFrame(scopeFrame);
-  };
+  /* ---------- horizon rings in the hero ---------- */
+  const horizon = $("#horizon");
+  let heroVisible = true;
+  const RING = { clicks: "#8aa4ff", hover: "#8aa4ff", feedback: "#4ade80", notifications: "#fbbf24", motion: "#c084fc", commerce: "#22d3ee", games: "#f0abfc", security: "#cbd5e1" };
+  const RING_NAME = { error: "#fb7185", warning: "#fbbf24", info: "#38bdf8" };
+  function ring(name) {
+    if (reduced || !heroVisible || !byName[name]) return;
+    const el = document.createElement("div");
+    el.className = "ring";
+    el.style.setProperty("--rc", RING_NAME[name] || RING[byName[name].category] || "#fff");
+    horizon.appendChild(el);
+    el.addEventListener("animationend", () => el.remove());
+  }
+  new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting; }).observe($(".hero"));
 
   /* ---------- every play, from anywhere on the page, lights up the UI ---------- */
+  const rows = new Map();
+  let bigName = "success";
   const rawPlay = sounds.play.bind(sounds);
   sounds.play = (name, opts) => {
     const ok = rawPlay(name, opts);
-    if (ok && byName[name]) { setScope(name); pulseCard(name); toast(name); }
+    if (ok && byName[name]) { ring(name); rowPulse(name); bigShow(name, true); toast(name); }
     return ok;
   };
-  sounds.attach(document, { hover: false }); // dogfooding: the whole site clicks
+  sounds.attach(document, { hover: false }); // dogfooding: the whole page clicks
 
-  /* ---------- gallery ---------- */
-  const grid = $("#grid");
-  const cards = new Map();
-  let filter = "all", query = "";
-
-  function pulseCard(name) {
-    const c = cards.get(name);
-    if (!c || reduced) return;
-    c.el.classList.add("playing");
-    const dur = byName[name].duration * 1.15 + 0.1, start = performance.now();
-    cancelAnimationFrame(c.raf);
-    const tick = (t) => {
-      const p = (t - start) / 1000 / dur;
-      if (p >= 1) { c.el.classList.remove("playing"); draw(c.canvas, c.pk); return; }
-      draw(c.canvas, c.pk, p); c.raf = requestAnimationFrame(tick);
-    };
-    c.raf = requestAnimationFrame(tick);
-  }
-
-  function play(name) {
-    if (sounds.isMuted()) { toast("Sounds are off. Use the speaker button to turn them on.", true); return; }
+  function play(name, opts) {
+    if (sounds.isMuted()) { toast("Sounds are off. Use the speaker button.", true); return false; }
     sounds.unlock();
-    if (!sounds.play(name)) setTimeout(() => sounds.play(name), 60); // the very first press also unlocks audio
+    const ok = sounds.play(name, opts);
+    if (!ok) setTimeout(() => sounds.play(name, opts), 60); // the very first press also unlocks audio
+    return ok;
   }
 
-  function buildGrid() {
-    catalog.forEach((s) => {
-      const el = document.createElement("article");
-      el.className = "card"; el.dataset.name = s.name; el.dataset.cat = s.category; el.dataset.sound = "off";
-      el.innerHTML = `
-        <div class="card-top"><div><h3></h3><span class="name"></span></div>
-          <button type="button" class="play" data-sound="off" aria-label=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button></div>
-        <canvas aria-hidden="true"></canvas>
-        <p class="desc"></p>
-        <div class="card-foot"><span class="tag"></span><button type="button" class="snip" data-sound="off" aria-label=""></button></div>`;
-      $("h3", el).textContent = s.label;
-      $(".name", el).textContent = s.name;
-      $(".desc", el).textContent = s.description;
-      $(".tag", el).textContent = CATS[s.category];
-      $(".play", el).setAttribute("aria-label", `Play ${s.label}`);
-      const snip = $(".snip", el), code = `sounds.play("${s.name}")`;
-      snip.textContent = "copy"; snip.setAttribute("aria-label", `Copy ${code}`); snip.dataset.copy = code;
-      el.addEventListener("click", (e) => { if (e.target.closest(".snip")) return; play(s.name); });
-      grid.appendChild(el);
-      cards.set(s.name, { el, canvas: $("canvas", el), pk: flat, raf: 0 });
+  /* ---------- nav flips to its light style once the hero is behind it ---------- */
+  const nav = $("#nav"), hero = $(".hero");
+  const onScroll = () => nav.classList.toggle("on-light", hero.getBoundingClientRect().bottom < 76);
+  addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- header mute + install copy ---------- */
+  const muteBtn = $("#mute");
+  const syncMute = () => {
+    const on = !sounds.isMuted();
+    muteBtn.setAttribute("aria-pressed", on); muteBtn.setAttribute("aria-label", on ? "Turn sounds off" : "Turn sounds on");
+    $("#mute-on").hidden = !on; $("#mute-off").hidden = on;
+  };
+  muteBtn.addEventListener("click", () => { const m = sounds.toggleMuted(); if (!m) setTimeout(() => play("pop"), 30); });
+  sounds.subscribe(syncMute); syncMute();
+
+  $(".install").addEventListener("click", async (e) => {
+    await copyText(e.currentTarget.dataset.copy);
+    e.currentTarget.classList.add("done"); setTimeout(() => e.currentTarget.classList.remove("done"), 1400);
+    play("confirm");
+  });
+
+  /* ---------- hero: try it ---------- */
+  $$("[data-try]").forEach((b) => b.addEventListener("click", () => play(b.dataset.try)));
+
+  /* ---------- the app window: no sound code, only attributes ---------- */
+  const win = { count: 0, total: 0 };
+  const money = (n) => `GH₵${n}`;
+  const renderOrder = () => {
+    $("#order-count").textContent = win.count ? `${win.count} item${win.count > 1 ? "s" : ""} in this order` : "Nothing added yet";
+    $("#order-total").textContent = money(win.total);
+    $("#pay").setAttribute("aria-disabled", !win.total);
+  };
+  $$("[data-add]").forEach((b) => b.addEventListener("click", () => { win.count++; win.total += +b.dataset.add; renderOrder(); }));
+  $("#clear").addEventListener("click", () => { win.count = 0; win.total = 0; renderOrder(); });
+  let toastTimer;
+  const winToast = (text) => { const t = $("#toast"); $("#toast-text").textContent = text; t.hidden = true; void t.offsetWidth; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), 2600); };
+  $("#pay").addEventListener("click", () => {
+    if (!win.total) { play("warning"); winToast("Add something first"); return; }
+    play("cash"); setTimeout(() => play("success"), 380);
+    winToast(`Payment received: ${money(win.total)}. Sent to the kitchen.`);
+    win.count = 0; win.total = 0; renderOrder();
+    const n = $("#bell-n"); n.textContent = +n.textContent + 1; n.hidden = false;
+  });
+  $("#bell").addEventListener("click", () => { $("#bell-n").hidden = true; $("#bell-n").textContent = "0"; });
+  $$(".win-tabs [role=tab]").forEach((t) => t.addEventListener("click", () => $$(".win-tabs [role=tab]").forEach((x) => x.setAttribute("aria-selected", x === t))));
+  let detachHover = null;
+  $("#hover-toggle").addEventListener("click", (e) => {
+    const on = e.currentTarget.getAttribute("aria-checked") !== "true";
+    e.currentTarget.setAttribute("aria-checked", on);
+    if (detachHover) { detachHover(); detachHover = null; }
+    if (on) detachHover = sounds.attach($("#lab"), { click: false, hover: true });
+    play(on ? "toggleOn" : "toggleOff");
+  });
+  renderOrder();
+
+  /* ---------- feature 1: zero wiring (the Run button presses the buttons for you) ---------- */
+  $("#run-wiring").addEventListener("click", () => {
+    $$("#wiring-demo .d-btn").forEach((b, i) => {
+      setTimeout(() => { b.classList.add("pressed"); play(b.dataset.sound); setTimeout(() => b.classList.remove("pressed"), 280); }, i * 700);
     });
+  });
+
+  /* ---------- feature 2: a sound you can see ---------- */
+  const big = $("#wave-big"), pillsEl = $("#wave-pills");
+  const PILLS = ["success", "error", "notify", "cash", "coin", "win", "scan", "lock"];
+  PILLS.forEach((n) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = n; b.dataset.n = n; b.dataset.sound = "off"; b.setAttribute("aria-pressed", n === bigName);
+    b.addEventListener("click", () => play(n));
+    pillsEl.appendChild(b);
+  });
+  let bigPk = flat;
+  async function bigShow(name, animate) {
+    bigName = name;
+    $$("button", pillsEl).forEach((b) => b.setAttribute("aria-pressed", b.dataset.n === name));
+    $("#chip-play").textContent = `sounds.play("${name}")`;
+    bigPk = await peaksFor(name);
+    if (animate) sweep(big, bigPk, byName[name].duration * 1.15 + 0.1, "night"); else draw(big, bigPk, -1, "night");
   }
-  function refreshWaves() {
-    return Promise.all(catalog.map(async (s) => {
-      const c = cards.get(s.name);
-      c.pk = await renderPeaks(s.name, sounds.getPack());
-      draw(c.canvas, c.pk);
-    }));
+  $("#run-wave").addEventListener("click", () => play(bigName));
+
+  /* ---------- feature 3: packs ---------- */
+  const tilesEl = $("#pack-tiles");
+  const tiles = new Map();
+  PACK_ORDER.forEach((id) => {
+    const p = PACKS[id];
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "pack"; b.setAttribute("role", "radio"); b.dataset.pack = id; b.dataset.sound = "off";
+    b.setAttribute("aria-checked", sounds.getPack() === id);
+    b.innerHTML = `<b></b><canvas aria-hidden="true"></canvas><small></small>`;
+    $("b", b).textContent = p.label; $("small", b).textContent = p.wave ? `${p.wave} wave` : "mixed waves";
+    b.addEventListener("click", () => choosePack(id));
+    tilesEl.appendChild(b);
+    tiles.set(id, { el: b, canvas: $("canvas", b), pk: flat });
+  });
+  async function choosePack(id) {
+    sounds.setPack(id);
+    tiles.forEach((t, k) => t.el.setAttribute("aria-checked", k === id));
+    $("#chip-pack").textContent = `sounds.setPack("${id}")`;
+    await refreshWaves();
+    play("success");
+  }
+  $("#run-pack").addEventListener("click", () => choosePack(PACK_ORDER[(PACK_ORDER.indexOf(sounds.getPack()) + 1) % PACK_ORDER.length]));
+  $("#chip-pack").textContent = `sounds.setPack("${sounds.getPack()}")`;
+
+  /* ---------- feature 4: design your own ---------- */
+  const D = { type: "sine", f: 440, f2: 880, d: 250, g: 20 };
+  const dCanvas = $("#wave-design");
+  const spec = () => ({ f: D.f, ...(D.f2 !== D.f ? { f2: D.f2 } : {}), d: D.d / 1000, type: D.type, g: D.g / 100 });
+  const defOf = () => ({ category: "games", label: "Custom", description: "Your custom sound.", duration: D.d / 1000, run: (e) => e.tone(spec()) });
+  function designCode() {
+    const s = spec();
+    return `sounds.register("blip", {\n  run: (e) => e.tone({ f: ${s.f}${s.f2 ? `, f2: ${s.f2}` : ""}, d: ${s.d}, type: "${s.type}", g: ${s.g} }),\n});\nsounds.play("blip");`;
+  }
+  let dTimer, dPk = flat;
+  function designUpdate() {
+    $("#o-f").textContent = `${D.f} Hz`; $("#o-f2").textContent = `${D.f2} Hz`; $("#o-d").textContent = `${D.d} ms`; $("#o-g").textContent = `${D.g}%`;
+    $("#d-code").textContent = designCode();
+    clearTimeout(dTimer);
+    dTimer = setTimeout(async () => { dPk = await renderDef(null, "custom", sounds.getPack(), D.d / 1000, defOf()); draw(dCanvas, dPk, -1, "night"); }, 90);
+  }
+  function designPlay() {
+    if (sounds.isMuted()) { toast("Sounds are off. Use the speaker button.", true); return; }
+    sounds.register("custom", defOf());
+    sounds.unlock(); rawPlay("custom");
+    ring("click"); toast("custom");
+    sweep(dCanvas, dPk, D.d / 1000 * 1.2 + 0.1, "night");
+  }
+  [["#d-f", "f"], ["#d-f2", "f2"], ["#d-d", "d"], ["#d-g", "g"]].forEach(([sel, key]) => {
+    const el = $(sel);
+    el.addEventListener("input", () => { D[key] = +el.value; designUpdate(); });
+    el.addEventListener("change", () => setTimeout(designPlay, 100));
+  });
+  $$("#d-wave button").forEach((b) => b.addEventListener("click", () => {
+    $$("#d-wave button").forEach((x) => x.setAttribute("aria-checked", x === b));
+    D.type = b.dataset.v; designUpdate(); setTimeout(designPlay, 120);
+  }));
+  $("#run-design").addEventListener("click", designPlay);
+  $("#d-copy").addEventListener("click", async (e) => { await copyText(designCode()); flashDone(e.currentTarget, "Copied"); });
+  designUpdate();
+
+  /* ---------- the library list ---------- */
+  const listEl = $("#list");
+  let filter = "all", query = "";
+  function rowPulse(name) {
+    const r = rows.get(name);
+    if (!r) return;
+    r.el.classList.add("playing");
+    sweep(r.canvas, r.pk, byName[name].duration * 1.15 + 0.1, "light");
+    clearTimeout(r.t); r.t = setTimeout(() => r.el.classList.remove("playing"), byName[name].duration * 1150 + 100);
+  }
+  function buildList() {
+    catalog.forEach((s) => {
+      const li = document.createElement("li");
+      li.className = "row"; li.dataset.name = s.name; li.dataset.sound = "off";
+      li.innerHTML = `<button type="button" class="rplay" data-sound="off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+        <div class="rname"><b></b><span></span></div><canvas aria-hidden="true"></canvas><p class="rdesc"></p><span class="rtag"></span>
+        <button type="button" class="rcopy" data-sound="off">copy</button>`;
+      $("b", li).textContent = s.label; $(".rname span", li).textContent = s.name; $(".rdesc", li).textContent = s.description; $(".rtag", li).textContent = CATS[s.category];
+      $(".rplay", li).setAttribute("aria-label", `Play ${s.label}`);
+      const cp = $(".rcopy", li), code = `sounds.play("${s.name}")`;
+      cp.setAttribute("aria-label", `Copy ${code}`);
+      cp.addEventListener("click", async (e) => { e.stopPropagation(); await copyText(code); flashDone(cp, "copied"); });
+      li.addEventListener("click", () => play(s.name));
+      listEl.appendChild(li);
+      rows.set(s.name, { el: li, canvas: $("canvas", li), pk: flat, t: 0 });
+    });
   }
   function applyFilter() {
     let shown = 0;
-    cards.forEach((c, name) => {
+    rows.forEach((r, name) => {
       const s = byName[name];
-      const ok = (filter === "all" || s.category === filter) && (!query || (s.name + " " + s.label + " " + s.description + " " + s.category).toLowerCase().includes(query));
-      c.el.hidden = !ok; if (ok) shown++;
+      const ok = (filter === "all" || s.category === filter) && (!query || `${s.name} ${s.label} ${s.description} ${s.category}`.toLowerCase().includes(query));
+      r.el.hidden = !ok; if (ok) shown++;
     });
     $("#empty").hidden = shown > 0;
-    cards.forEach((c, name) => { if (!c.el.hidden) draw(c.canvas, c.pk); });
+    rows.forEach((r) => !r.el.hidden && draw(r.canvas, r.pk, -1, "light"));
   }
   function buildFilters() {
     const wrap = $("#filters");
@@ -172,114 +315,30 @@
     });
   }
   $("#search").addEventListener("input", (e) => { query = e.target.value.trim().toLowerCase(); applyFilter(); });
-  $("#count").textContent = catalog.length;
 
-  /* ---------- packs ---------- */
-  const packsGrid = $("#packs-grid");
-  function buildPacks() {
-    Object.entries(PACKS).forEach(([id, p]) => {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "pack"; b.setAttribute("role", "radio"); b.dataset.pack = id; b.dataset.sound = "off";
-      b.setAttribute("aria-checked", sounds.getPack() === id);
-      b.innerHTML = `<h3><span></span><i class="tick"></i></h3><p></p><div class="specs"></div>`;
-      $("h3 span", b).textContent = p.label; $("p", b).textContent = p.description;
-      [`pitch x${p.pitch}`, `length x${p.decay}`, p.wave ? `${p.wave} wave` : "mixed waves"].forEach((t) => { const s = document.createElement("span"); s.textContent = t; $(".specs", b).appendChild(s); });
-      b.addEventListener("click", async () => {
-        sounds.setPack(id);
-        $$(".pack", packsGrid).forEach((x) => x.setAttribute("aria-checked", x === b));
-        await refreshWaves(); setScope(scope.name);
-        if (!sounds.isMuted()) { sounds.unlock(); sounds.play("click"); sounds.play("success", { delay: 0.2 }); } else toast("Sounds are off. Turn them on to hear this pack.", true);
-      });
-      packsGrid.appendChild(b);
-    });
+  /* ---------- re-render every waveform (first load, and whenever the pack changes) ---------- */
+  async function refreshWaves() {
+    await Promise.all([
+      ...catalog.map(async (s) => { const r = rows.get(s.name); r.pk = await peaksFor(s.name); if (!r.el.hidden) draw(r.canvas, r.pk, -1, "light"); }),
+      ...PACK_ORDER.map(async (id) => { const t = tiles.get(id); t.pk = await peaksFor("success", id); draw(t.canvas, t.pk, -1, "light"); }),
+    ]);
+    bigPk = await peaksFor(bigName); draw(big, bigPk, -1, "night");
+    dPk = await renderDef(null, "custom", sounds.getPack(), D.d / 1000, defOf()); draw(dCanvas, dPk, -1, "night");
   }
 
-  /* ---------- header controls ---------- */
-  const vol = $("#volume"), muteBtn = $("#mute");
-  const syncControls = () => {
-    vol.value = Math.round(sounds.getVolume() * 100);
-    const on = !sounds.isMuted();
-    muteBtn.setAttribute("aria-pressed", on); muteBtn.setAttribute("aria-label", on ? "Turn sounds off" : "Turn sounds on");
-    $("#mute-on").hidden = !on; $("#mute-off").hidden = on;
-  };
-  vol.addEventListener("input", () => sounds.setVolume(vol.value / 100));
-  vol.addEventListener("change", () => play("tick"));
-  muteBtn.addEventListener("click", () => { const m = sounds.toggleMuted(); if (!m) setTimeout(() => play("pop"), 30); });
-  sounds.subscribe(syncControls);
-  syncControls();
-
-  /* ---------- hero + copy helpers ---------- */
-  const showcase = ["success", "notify", "cash", "coin", "win", "newOrder", "levelUp", "bell", "confirm"];
-  let showIdx = 0;
-  $("#play-hero").addEventListener("click", () => play(showcase[showIdx++ % showcase.length]));
-
-  async function copy(text, btn, label) {
-    try { await navigator.clipboard.writeText(text); } catch {
-      const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove();
-    }
-    const old = btn.textContent;
-    btn.classList.add("done"); if (label) btn.textContent = "copied";
-    setTimeout(() => { btn.classList.remove("done"); if (label) btn.textContent = old; }, 1400);
-  }
-  document.addEventListener("click", (e) => {
-    const snip = e.target.closest("[data-copy]");
-    if (snip) copy(snip.dataset.copy, snip.classList.contains("snip") ? snip : $(".copy", snip) || snip, snip.classList.contains("snip"));
-    const ct = e.target.closest(".copy-text");
-    if (ct) copy($("pre", ct.closest(".codebox")).innerText, ct, true);
-  });
-  $(".chip").addEventListener("click", (e) => { if (!e.target.closest(".copy")) copy($(".chip").dataset.copy, $(".chip .copy")); });
-
-  /* ---------- install tabs ---------- */
+  /* ---------- install tabs, copy buttons ---------- */
   $$("#install-tabs [role=tab]").forEach((tab) => tab.addEventListener("click", () => {
     $$("#install-tabs [role=tab]").forEach((t) => t.setAttribute("aria-selected", t === tab));
     $$("[data-panel]").forEach((p) => (p.hidden = p.dataset.panel !== tab.dataset.tab));
   }));
-
-  /* ---------- playground: no sound code below except where the feedback depends on a result ---------- */
-  const lab = $("#lab");
-  let detachHover = null;
-  $("#hover-toggle").addEventListener("click", (e) => {
-    const on = e.currentTarget.getAttribute("aria-checked") !== "true";
-    e.currentTarget.setAttribute("aria-checked", on);
-    if (detachHover) { detachHover(); detachHover = null; }
-    if (on) detachHover = sounds.attach(lab, { click: false, hover: true });
-    play(on ? "toggleOn" : "toggleOff");
-  });
-
-  let qty = 1, inCart = 0;
-  const cart = () => ($("#cart").textContent = inCart ? `Cart: ${inCart} x Jollof rice = GH₵${(inCart * 120).toFixed(2)}` : "Cart: empty");
-  $("#qty-minus").addEventListener("click", () => { qty = Math.max(1, qty - 1); $("#qty").textContent = qty; });
-  $("#qty-plus").addEventListener("click", () => { qty = Math.min(9, qty + 1); $("#qty").textContent = qty; });
-  $("#add-cart").addEventListener("click", () => { inCart += qty; cart(); });
-  $("#remove-cart").addEventListener("click", () => { inCart = 0; cart(); });
-  $("#pay").addEventListener("click", () => { $("#cart").textContent = inCart ? `Paid GH₵${(inCart * 120).toFixed(2)}. Order sent to the kitchen.` : "Add something first."; if (inCart) inCart = 0; });
-
-  $("#form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const ok = /^\S+@\S+\.\S+$/.test($("#email").value.trim()), msg = $("#form-msg");
-    msg.className = "hint " + (ok ? "ok" : "bad");
-    msg.textContent = ok ? "Subscribed. That was the success sound." : "That email does not look right. That was the error sound.";
-    play(ok ? "success" : "error");
-  });
-  $("#typing").addEventListener("keydown", (e) => { if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.length <= 12) play("typing"); });
-
-  $$("[data-switch]").forEach((sw) => sw.addEventListener("click", () => {
-    const on = sw.getAttribute("aria-checked") !== "true";
-    sw.setAttribute("aria-checked", on); play(on ? "toggleOn" : "toggleOff");
-  }));
-  $$(".tabs:not(.big) [role=tab]").forEach((t) => t.addEventListener("click", () => $$("[role=tab]", t.parentElement).forEach((x) => x.setAttribute("aria-selected", x === t))));
-  $("#lock").addEventListener("click", (e) => {
-    const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
-    e.currentTarget.setAttribute("aria-pressed", on); e.currentTarget.textContent = on ? "Unlock" : "Lock"; play(on ? "lock" : "unlock");
-  });
-  const modal = $("#modal");
-  $("#open-modal").addEventListener("click", () => { modal.hidden = false; $("#close-modal").focus(); });
-  $("#close-modal").addEventListener("click", () => { modal.hidden = true; $("#open-modal").focus(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) { modal.hidden = true; play("close"); } });
+  $$(".copy-text").forEach((b) => b.addEventListener("click", async () => { await copyText($("pre", b.closest(".codewin")).innerText); flashDone(b, "Copied"); }));
 
   /* ---------- go ---------- */
-  buildFilters(); buildGrid(); buildPacks(); cart();
-  refreshWaves().then(() => { setScope("success"); requestAnimationFrame(scopeFrame); });
-  addEventListener("resize", () => cards.forEach((c) => !c.el.hidden && draw(c.canvas, c.pk)));
-  requestAnimationFrame(scopeFrame);
+  buildFilters(); buildList();
+  refreshWaves().then(() => { applyFilter(); bigShow("success", false); });
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => {
+    rows.forEach((r) => !r.el.hidden && draw(r.canvas, r.pk, -1, "light"));
+    tiles.forEach((t) => draw(t.canvas, t.pk, -1, "light"));
+    draw(big, bigPk, -1, "night"); draw(dCanvas, dPk, -1, "night");
+  }, 120); });
 })();
