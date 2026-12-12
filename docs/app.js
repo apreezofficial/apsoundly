@@ -167,6 +167,8 @@
   menuBtn.addEventListener("click", () => setMenu(menu.hidden));
   menu.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
   addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
+  document.addEventListener("pointerdown", (e) => { if (!menu.hidden && !nav.contains(e.target)) setMenu(false); });
+  addEventListener("scroll", () => { if (!menu.hidden) setMenu(false); }, { passive: true });
 
   /* ---------- GitHub star count in the nav (cached for an hour; hidden if the request fails) ---------- */
   (async () => {
