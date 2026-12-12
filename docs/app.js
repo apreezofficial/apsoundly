@@ -168,6 +168,22 @@
   menu.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
   addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
 
+  /* ---------- GitHub star count in the nav (cached for an hour; hidden if the request fails) ---------- */
+  (async () => {
+    const KEY = "apsoundly:stars", el = $("#stars");
+    const show = (n) => { $("#stars-n").textContent = n >= 1000 ? (n / 1000).toFixed(1).replace(".0", "") + "k" : String(n); el.hidden = false; };
+    try {
+      const c = JSON.parse(sessionStorage.getItem(KEY) || "null");
+      if (c && Date.now() - c.t < 36e5) return show(c.n);
+      const r = await fetch("https://api.github.com/repos/apreezofficial/apsoundly");
+      if (!r.ok) return;
+      const n = (await r.json()).stargazers_count;
+      if (typeof n !== "number") return;
+      sessionStorage.setItem(KEY, JSON.stringify({ n, t: Date.now() }));
+      show(n);
+    } catch {}
+  })();
+
   /* ---------- header mute + install copy ---------- */
   const muteBtn = $("#mute");
   const syncMute = () => {
