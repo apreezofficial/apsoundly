@@ -1,0 +1,77 @@
+{
+  "name": "apsoundly",
+  "version": "0.1.0",
+  "description": "Tiny, zero-dependency UI sound effects for the web: clicks, hovers, success, errors, notifications. Synthesized with Web Audio, no audio files. Built after repeating the same sounds in 6 or 7 projects.",
+  "keywords": [
+    "ui sounds",
+    "sound effects",
+    "web audio",
+    "click sound",
+    "hover sound",
+    "notification sound",
+    "react",
+    "nextjs",
+    "microinteractions"
+  ],
+  "license": "MIT",
+  "author": "apreezofficial",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/apreezofficial/apsoundly.git"
+  },
+  "homepage": "https://github.com/apreezofficial/apsoundly#readme",
+  "bugs": {
+    "url": "https://github.com/apreezofficial/apsoundly/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/apsoundly.global.js",
+  "jsdelivr": "./dist/apsoundly.global.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js",
+      "require": "./dist/react.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsup && node scripts/post-build.mjs && node scripts/copy-site.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "site": "npx --yes serve docs -l 4173",
+    "prepublishOnly": "npm test && npm run build"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "jsdom": "^31.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsup": "^9.0.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
