@@ -9,17 +9,19 @@
   <meta property="og:description" content="37 synthesized UI sounds. No audio files, no dependencies.">
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#050816">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235b5bf5'/%3E%3Cg fill='white'%3E%3Crect x='6' y='12' width='3' height='8' rx='1.5'/%3E%3Crect x='11' y='7' width='3' height='18' rx='1.5'/%3E%3Crect x='16' y='4' width='3' height='24' rx='1.5'/%3E%3Crect x='21' y='9' width='3' height='14' rx='1.5'/%3E%3Crect x='26' y='13' width='3' height='6' rx='1.5' opacity='.6'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234f5dff'/%3E%3Cg fill='white'%3E%3Crect x='6' y='12' width='3' height='8' rx='1.5'/%3E%3Crect x='11' y='7' width='3' height='18' rx='1.5'/%3E%3Crect x='16' y='4' width='3' height='24' rx='1.5'/%3E%3Crect x='21' y='9' width='3' height='14' rx='1.5'/%3E%3Crect x='26' y='13' width='3' height='6' rx='1.5' opacity='.6'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=0.1.1">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=0.2.0">
 </head>
 <body>
   <a class="skip" href="#library">Skip to the sounds</a>
 
-  <!-- floating nav -->
-  <header class="nav" id="nav">
+  <!-- ============ floating glass nav ============ -->
+  <header class="nav" id="nav" data-tone="dark">
+    <div class="nav-bg nav-bg-dark" aria-hidden="true"></div>
+    <div class="nav-bg nav-bg-light" aria-hidden="true"></div>
     <a class="brand" href="#top" aria-label="apsoundly home">
       <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><g><rect x="6" y="12" width="3" height="8" rx="1.5"/><rect x="11" y="7" width="3" height="18" rx="1.5"/><rect x="16" y="4" width="3" height="24" rx="1.5"/><rect x="21" y="9" width="3" height="14" rx="1.5"/><rect x="26" y="13" width="3" height="6" rx="1.5" opacity=".6"/></g></svg>
       <span>apsoundly</span>
@@ -33,88 +35,107 @@
         <svg id="mute-off" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
       <a class="gh" href="https://github.com/apreezofficial/apsoundly"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg><span>GitHub</span></a>
+      <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu" data-sound="tap"><i></i><i></i></button>
+    </div>
+    <div class="menu-panel" id="menu" hidden>
+      <a href="#features">Features</a><a href="#library">Library</a><a href="#install">Install</a><a href="#api">API</a>
     </div>
   </header>
 
   <main id="top">
-    <!-- ================= HERO ================= -->
-    <section class="hero">
+    <!-- ============ HERO: a night-to-day sky with a rising sun ============ -->
+    <section class="hero" data-hero>
+      <div class="hero-glow" id="hero-glow" aria-hidden="true"><div class="hero-sun"><div class="sun-core"></div></div></div>
+      <div class="hero-veil" aria-hidden="true"></div>
+      <div class="hero-grain" aria-hidden="true"></div>
       <div class="horizon" id="horizon" aria-hidden="true"></div>
+
       <div class="hero-in">
-        <a class="badge" href="#library">37 sounds, 6 KB, zero dependencies <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <h1>Give your UI<br>a voice</h1>
-        <p class="lede">apsoundly is a tiny library of synthesized UI sounds. Clicks, hovers, success, errors and notifications, with no audio files and no dependencies.</p>
-        <div class="actions">
-          <button class="install" type="button" data-copy="npm i github:apreezofficial/apsoundly" data-sound="off" aria-label="Copy install command: npm i github:apreezofficial/apsoundly">
-            <span class="prompt">$</span><code>npm i github:apreezofficial/apsoundly</code>
-            <span class="copy-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
-          </button>
-          <a class="btn-white" href="https://github.com/apreezofficial/apsoundly#readme">Read the docs <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        </div>
-        <div class="try" role="group" aria-label="Try a sound">
-          <span class="try-label">Try it</span>
-          <button type="button" class="tbtn" data-try="click" data-sound="off"><i style="--c:#8aa4ff"></i>Click</button>
-          <button type="button" class="tbtn" data-try="success" data-sound="off"><i style="--c:#4ade80"></i>Success</button>
-          <button type="button" class="tbtn" data-try="error" data-sound="off"><i style="--c:#fb7185"></i>Error</button>
-          <button type="button" class="tbtn" data-try="notify" data-sound="off"><i style="--c:#fbbf24"></i>Notify</button>
-          <button type="button" class="tbtn" data-try="cash" data-sound="off"><i style="--c:#22d3ee"></i>Cash</button>
-          <button type="button" class="tbtn" data-try="win" data-sound="off"><i style="--c:#c084fc"></i>Win</button>
+        <a class="badge hero-pill" data-parallax="0.24" href="#library">37 sounds, 6 KB, zero dependencies <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <h1 data-parallax="0.167" aria-label="Give your UI a voice">
+          <span class="mask" aria-hidden="true"><span class="word" style="--d:.13s">Give</span></span>
+          <span class="mask" aria-hidden="true"><span class="word" style="--d:.172s">your</span></span>
+          <span class="mask" aria-hidden="true"><span class="word" style="--d:.214s">UI</span></span>
+          <span class="mask" aria-hidden="true"><span class="word" style="--d:.256s">a</span></span>
+          <span class="mask" aria-hidden="true"><span class="word" style="--d:.298s">voice</span></span>
+        </h1>
+        <p class="lede hero-sub" data-parallax="0.111">apsoundly is a tiny library of synthesized UI sounds. Clicks, hovers, success, errors and notifications, with no audio files and no dependencies.</p>
+        <div class="hero-acts" data-parallax="0.069">
+          <div class="actions">
+            <button class="install hero-install" type="button" data-copy="npm i github:apreezofficial/apsoundly" data-sound="off" aria-label="Copy install command: npm i github:apreezofficial/apsoundly">
+              <span class="prompt">$</span><code>npm i github:apreezofficial/apsoundly</code>
+              <span class="copy-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+            </button>
+            <a class="btn-white hero-secondary" href="https://github.com/apreezofficial/apsoundly#readme">Read the docs <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+          <div class="try hero-try" role="group" aria-label="Try a sound">
+            <span class="try-label">Try it</span>
+            <button type="button" class="tbtn" data-try="click" data-sound="off"><i style="--c:#9fb0ff"></i>Click</button>
+            <button type="button" class="tbtn" data-try="success" data-sound="off"><i style="--c:#4ade80"></i>Success</button>
+            <button type="button" class="tbtn" data-try="error" data-sound="off"><i style="--c:#fb7185"></i>Error</button>
+            <button type="button" class="tbtn" data-try="notify" data-sound="off"><i style="--c:#fbbf24"></i>Notify</button>
+            <button type="button" class="tbtn" data-try="cash" data-sound="off"><i style="--c:#22d3ee"></i>Cash</button>
+            <button type="button" class="tbtn" data-try="win" data-sound="off"><i style="--c:#c084fc"></i>Win</button>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- ================= APP MOCKUP ================= -->
-    <section class="stage" aria-label="Live demo">
-      <div class="window" id="lab">
-        <div class="win-bar">
-          <span class="dots"><i></i><i></i><i></i></span>
-          <span class="win-title">kitchen-app</span>
-          <label class="hover-sw"><span>Hover sounds</span>
-            <button id="hover-toggle" class="switch" type="button" role="switch" aria-checked="false" aria-label="Hover sounds" data-sound="off"><span></span></button>
-          </label>
-          <button class="bell" id="bell" type="button" data-sound="notify" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6zM10 19a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b id="bell-n">2</b></button>
-        </div>
-        <div class="win-body">
-          <nav class="win-tabs" role="tablist" aria-label="App sections">
-            <button type="button" role="tab" aria-selected="true" data-sound="tap">Menu</button>
-            <button type="button" role="tab" aria-selected="false" data-sound="tap">Orders</button>
-            <button type="button" role="tab" aria-selected="false" data-sound="tap">Reports</button>
-          </nav>
-          <div class="win-main">
-            <h3>Menu</h3>
-            <ul class="dishes" id="dishes">
-              <li><span class="thumb" style="--a:#f59e0b;--b:#ef4444"></span><div><b>Jollof rice</b><small>GH&#8373;120</small></div><button type="button" data-sound="add" data-add="120" aria-label="Add Jollof rice">+</button></li>
-              <li><span class="thumb" style="--a:#84cc16;--b:#16a34a"></span><div><b>Fried plantain</b><small>GH&#8373;30</small></div><button type="button" data-sound="add" data-add="30" aria-label="Add Fried plantain">+</button></li>
-              <li><span class="thumb" style="--a:#f472b6;--b:#8b5cf6"></span><div><b>Zobo drink</b><small>GH&#8373;25</small></div><button type="button" data-sound="add" data-add="25" aria-label="Add Zobo drink">+</button></li>
-            </ul>
-          </div>
-          <aside class="win-order">
-            <h3>Order <span class="muted">#214</span></h3>
-            <p class="count" id="order-count">Nothing added yet</p>
-            <div class="total"><span>Total</span><b id="order-total">GH&#8373;0</b></div>
-            <div class="order-actions">
-              <button type="button" class="o-btn ghost" id="clear" data-sound="remove">Clear</button>
-              <button type="button" class="o-btn pay" id="pay" data-sound="off">Pay now</button>
+    <!-- ============ SHOWCASE: a glass frame that flattens as you scroll ============ -->
+    <section class="stage hero-work" aria-label="Live demo">
+      <div class="scene">
+        <div class="frame" id="frame">
+          <div class="window" id="lab">
+            <div class="win-bar">
+              <span class="dots"><i></i><i></i><i></i></span>
+              <span class="win-title">kitchen-app</span>
+              <label class="hover-sw"><span>Hover sounds</span>
+                <button id="hover-toggle" class="switch" type="button" role="switch" aria-checked="false" aria-label="Hover sounds" data-sound="off"><span></span></button>
+              </label>
+              <button class="bell" id="bell" type="button" data-sound="notify" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6zM10 19a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b id="bell-n">2</b></button>
             </div>
-          </aside>
+            <div class="win-body">
+              <nav class="win-tabs" role="tablist" aria-label="App sections">
+                <button type="button" role="tab" aria-selected="true" data-sound="tap">Menu</button>
+                <button type="button" role="tab" aria-selected="false" data-sound="tap">Orders</button>
+                <button type="button" role="tab" aria-selected="false" data-sound="tap">Reports</button>
+              </nav>
+              <div class="win-main">
+                <h3>Menu</h3>
+                <ul class="dishes" id="dishes">
+                  <li><span class="thumb" style="--a:#f59e0b;--b:#ef4444"></span><div><b>Jollof rice</b><small>GH&#8373;120</small></div><button type="button" data-sound="add" data-add="120" aria-label="Add Jollof rice">+</button></li>
+                  <li><span class="thumb" style="--a:#84cc16;--b:#16a34a"></span><div><b>Fried plantain</b><small>GH&#8373;30</small></div><button type="button" data-sound="add" data-add="30" aria-label="Add Fried plantain">+</button></li>
+                  <li><span class="thumb" style="--a:#f472b6;--b:#8b5cf6"></span><div><b>Zobo drink</b><small>GH&#8373;25</small></div><button type="button" data-sound="add" data-add="25" aria-label="Add Zobo drink">+</button></li>
+                </ul>
+              </div>
+              <aside class="win-order">
+                <h3>Order <span class="muted">#214</span></h3>
+                <p class="count" id="order-count">Nothing added yet</p>
+                <div class="total"><span>Total</span><b id="order-total">GH&#8373;0</b></div>
+                <div class="order-actions">
+                  <button type="button" class="o-btn ghost" id="clear" data-sound="remove">Clear</button>
+                  <button type="button" class="o-btn pay" id="pay" data-sound="off">Pay now</button>
+                </div>
+              </aside>
+            </div>
+            <div class="toast" id="toast" role="status" aria-live="polite" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#22c55e"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="toast-text">Payment received</span></div>
+          </div>
         </div>
-        <div class="toast" id="toast" role="status" aria-live="polite" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#22c55e"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="toast-text">Payment received</span></div>
       </div>
       <p class="stage-note">Everything in this window makes its sound with <code>sounds.attach()</code> and <code>data-sound</code> attributes. No sound code.</p>
     </section>
 
-    <!-- ================= FEATURES ================= -->
+    <!-- ============ FEATURES ============ -->
     <section class="light" id="features">
       <div class="wrap">
         <header class="head">
-          <p class="kicker">How it sounds</p>
+          <p class="kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7"/><path d="M6 11v2M9.5 8v8M13 5v14M16.5 9v6M20 11.5v1" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>How it sounds</p>
           <h2>Built to be heard</h2>
-          <p class="sub">One library, four ideas. Each one below runs for real: press Run and listen.</p>
+          <p class="sub">One library, four ideas. Each one runs for real: press Run and listen.</p>
         </header>
 
-        <!-- 1: zero wiring -->
         <article class="feat">
-          <div class="panel p-lav">
+          <div class="panel skin-light">
             <div class="demo-stack" id="wiring-demo">
               <button type="button" class="d-btn" data-sound="success" data-w="0">Save changes</button>
               <button type="button" class="d-btn danger" data-sound="remove" data-w="1">Delete</button>
@@ -129,23 +150,21 @@
           </div>
         </article>
 
-        <!-- 2: real sounds -->
         <article class="feat flip">
           <div class="feat-text">
             <h3>37 sounds you can see</h3>
-            <p>Every sound is synthesized from oscillators and noise, so there is nothing to download. The waveform on the right is rendered from the actual sound, not drawn by hand.</p>
+            <p>Every sound is synthesized from oscillators and noise, so there is nothing to download. The waveform is rendered from the actual sound, not drawn by hand.</p>
             <div class="runchip"><code id="chip-play">sounds.play("success")</code><button type="button" class="run" id="run-wave" data-sound="off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>Run</button></div>
             <a class="more" href="#library">Browse all 37 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
           </div>
-          <div class="panel p-night">
+          <div class="panel skin-dark">
             <canvas id="wave-big" aria-hidden="true"></canvas>
             <div class="pills" id="wave-pills" role="group" aria-label="Choose a sound"></div>
           </div>
         </article>
 
-        <!-- 3: packs -->
         <article class="feat">
-          <div class="panel p-sky">
+          <div class="panel skin-dawn">
             <div class="pack-tiles" id="pack-tiles" role="radiogroup" aria-label="Sound pack"></div>
           </div>
           <div class="feat-text">
@@ -156,7 +175,6 @@
           </div>
         </article>
 
-        <!-- 4: designer -->
         <article class="feat flip">
           <div class="feat-text">
             <h3>Design your own</h3>
@@ -164,7 +182,7 @@
             <div class="runchip"><code>sounds.register("blip", ...)</code><button type="button" class="run" id="run-design" data-sound="off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>Run</button></div>
             <a class="more" href="https://github.com/apreezofficial/apsoundly#your-own-sounds">Your own sounds <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
           </div>
-          <div class="panel p-night designer">
+          <div class="panel skin-dark designer">
             <canvas id="wave-design" aria-hidden="true"></canvas>
             <div class="seg" id="d-wave" role="radiogroup" aria-label="Wave shape">
               <button type="button" role="radio" aria-checked="true" data-v="sine" data-sound="tap">Sine</button>
@@ -185,11 +203,11 @@
       </div>
     </section>
 
-    <!-- ================= LIBRARY ================= -->
-    <section class="light alt" id="library">
+    <!-- ============ LIBRARY ============ -->
+    <section class="light" id="library">
       <div class="wrap">
         <header class="head">
-          <p class="kicker">The library</p>
+          <p class="kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7"/><path d="M7 8h10M7 12h10M7 16h6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>The library</p>
           <h2>Every sound, ready to play</h2>
           <p class="sub">Tap any row to hear it. Switch the pack above and these all change voice.</p>
         </header>
@@ -205,15 +223,16 @@
       </div>
     </section>
 
-    <!-- ================= INSTALL ================= -->
+    <!-- ============ INSTALL ============ -->
     <section class="light" id="install">
       <div class="wrap narrow">
         <header class="head center">
-          <p class="kicker">Install</p>
+          <p class="kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7"/><path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 7l-3 10" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Install</p>
           <h2>Up and running in a minute</h2>
           <p class="sub">Pick your stack. There is no build step to set up: the compiled package ships in the repository.</p>
         </header>
         <div class="code-tabs" role="tablist" aria-label="Install options" id="install-tabs">
+          <span class="tab-ind" id="tab-ind" aria-hidden="true"></span>
           <button type="button" role="tab" aria-selected="true" data-tab="react" data-sound="tap">React</button>
           <button type="button" role="tab" aria-selected="false" data-tab="next" data-sound="tap">Next.js</button>
           <button type="button" role="tab" aria-selected="false" data-tab="js" data-sound="tap">Vanilla JS</button>
@@ -221,7 +240,7 @@
         </div>
 
         <div class="codewin" data-panel="react">
-          <div class="codewin-bar"><span class="dots"><i></i><i></i><i></i></span><span>App.tsx</span><button class="copy-text" type="button" data-sound="off">Copy</button></div>
+          <div class="codewin-bar"><span>App.tsx</span><button class="copy-text" type="button" data-sound="off">Copy</button></div>
 <pre><code><span class="c">$ npm i github:apreezofficial/apsoundly</span>
 
 import { SoundsProvider, SoundToggle, useSounds } from "apsoundly/react";
@@ -241,7 +260,7 @@ function Checkout() {
 }</code></pre>
         </div>
         <div class="codewin" data-panel="next" hidden>
-          <div class="codewin-bar"><span class="dots"><i></i><i></i><i></i></span><span>app/layout.tsx</span><button class="copy-text" type="button" data-sound="off">Copy</button></div>
+          <div class="codewin-bar"><span>app/layout.tsx</span><button class="copy-text" type="button" data-sound="off">Copy</button></div>
 <pre><code><span class="c">$ npm i github:apreezofficial/apsoundly</span>
 
 <span class="c">// A Server Component. The React entry is already marked "use client".</span>
@@ -258,7 +277,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 }</code></pre>
         </div>
         <div class="codewin" data-panel="js" hidden>
-          <div class="codewin-bar"><span class="dots"><i></i><i></i><i></i></span><span>app.js</span><button class="copy-text" type="button" data-sound="off">Copy</button></div>
+          <div class="codewin-bar"><span>app.js</span><button class="copy-text" type="button" data-sound="off">Copy</button></div>
 <pre><code><span class="c">$ npm i github:apreezofficial/apsoundly</span>
 
 import { sounds } from "apsoundly";
@@ -270,7 +289,7 @@ sounds.setVolume(0.4);
 sounds.mute();                 <span class="c">// remembered across visits</span></code></pre>
         </div>
         <div class="codewin" data-panel="cdn" hidden>
-          <div class="codewin-bar"><span class="dots"><i></i><i></i><i></i></span><span>index.html</span><button class="copy-text" type="button" data-sound="off">Copy</button></div>
+          <div class="codewin-bar"><span>index.html</span><button class="copy-text" type="button" data-sound="off">Copy</button></div>
 <pre><code>&lt;script src="https://cdn.jsdelivr.net/gh/apreezofficial/apsoundly@main/dist/apsoundly.global.js"&gt;&lt;/script&gt;
 &lt;script&gt;
   const sounds = Apsoundly.createSounds();
@@ -288,11 +307,11 @@ sounds.mute();                 <span class="c">// remembered across visits</span
       </div>
     </section>
 
-    <!-- ================= API ================= -->
-    <section class="light alt" id="api">
+    <!-- ============ API ============ -->
+    <section class="light" id="api">
       <div class="wrap narrow">
         <header class="head center">
-          <p class="kicker">API</p>
+          <p class="kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7"/><path d="M9 7H7v10h2M15 7h2v10h-2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>API</p>
           <h2>A small surface</h2>
         </header>
         <dl class="api">
@@ -303,7 +322,7 @@ sounds.mute();                 <span class="c">// remembered across visits</span
           <div><dt><code>setPack(name)</code></dt><dd><code>classic</code>, <code>soft</code>, <code>crisp</code>, <code>retro</code>, <code>glass</code> or <code>wood</code>.</dd></div>
           <div><dt><code>register(name, def)</code></dt><dd>Add your own sound from <code>tone</code>, <code>bell</code> and <code>noise</code>.</dd></div>
           <div><dt><code>list() / has(name)</code></dt><dd>Every sound with its category and description.</dd></div>
-          <div><dt><code>speak(text)</code></dt><dd>Read text aloud with the browser voice. Respects mute.</dd></div>
+          <div><dt><code>status()</code></dt><dd>Why might sound be silent? Audio state, mute, volume and pack.</dd></div>
         </dl>
         <div class="attrs">
           <div><code>data-sound="off"</code><span>silence this control, or everything inside it</span></div>
@@ -319,11 +338,12 @@ sounds.mute();                 <span class="c">// remembered across visits</span
       <a class="brand dark" href="#top"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><g><rect x="6" y="12" width="3" height="8" rx="1.5"/><rect x="11" y="7" width="3" height="18" rx="1.5"/><rect x="16" y="4" width="3" height="24" rx="1.5"/><rect x="21" y="9" width="3" height="14" rx="1.5"/><rect x="26" y="13" width="3" height="6" rx="1.5" opacity=".6"/></g></svg><span>apsoundly</span></a>
       <p>MIT licensed. Made after repeating the same sounds in 6 or 7 projects.</p>
       <p class="foot-links"><a href="https://github.com/apreezofficial/apsoundly">GitHub</a><a href="https://github.com/apreezofficial/apsoundly#readme">Docs</a><a href="https://github.com/apreezofficial/apsoundly/issues">Issues</a></p>
+      <p class="credit">Page layout and motion inspired by <a href="https://boing.aayushbharti.in/">boing</a> (MIT) by Aayush Bharti.</p>
     </div>
   </footer>
 
   <div id="now" class="now" role="status" aria-live="polite" hidden></div>
-  <script src="apsoundly.js?v=0.1.1"></script>
-  <script src="app.js?v=0.1.1"></script>
+  <script src="apsoundly.js?v=0.2.0"></script>
+  <script src="app.js?v=0.2.0"></script>
 </body>
 </html>

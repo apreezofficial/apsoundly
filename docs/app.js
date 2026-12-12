@@ -135,11 +135,38 @@
   // After the first press, check that the browser really let audio through.
   addEventListener("pointerdown", () => setTimeout(() => { const m = whyQuiet(); if (m && !sounds.isMuted()) toast(m, true); }, 600), { once: true, capture: true });
 
-  /* ---------- nav flips to its light style once the hero is behind it ---------- */
-  const nav = $("#nav"), hero = $(".hero");
-  const onScroll = () => nav.classList.toggle("on-light", hero.getBoundingClientRect().bottom < 76);
+  /* ---------- one shared, rAF-throttled scroll loop: nav tone + tuck, hero parallax, frame tilt ---------- */
+  document.documentElement.classList.add("js");
+  const nav = $("#nav"), hero = $(".hero"), frame = $("#frame"), glow = $("#hero-glow");
+  const menuBtn = $("#menu-btn"), menu = $("#menu");
+  const par = $$("[data-parallax]");
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  let lastY = scrollY, ticking = false;
+  function frameUpdate() {
+    const y = scrollY, p = clamp(y / 600);
+    // dark glass over the sky, white glass once the hero's light end is under the nav
+    nav.dataset.tone = hero.getBoundingClientRect().bottom < 380 ? "light" : "dark";
+    // tuck away when scrolling down, return when scrolling up (never while the menu or focus is in it)
+    const busy = !menu.hidden || nav.contains(document.activeElement);
+    if (y > 120 && y > lastY + 2 && !busy) nav.setAttribute("data-tucked", "");
+    else if (y < lastY - 2 || y <= 120 || busy) nav.removeAttribute("data-tucked");
+    lastY = y;
+    if (reduced) return;
+    glow.style.transform = `translateY(${(37 * p).toFixed(1)}px) scale(${1 + 0.06 * p})`;
+    par.forEach((el) => { el.style.translate = `0 ${(y * +el.dataset.parallax).toFixed(1)}px`; });
+    frame.style.transform = `scale(${0.84 + 0.16 * p}) rotateX(${(26 * (1 - p)).toFixed(2)}deg) translateY(${(40 * (1 - p)).toFixed(1)}px)`;
+  }
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; frameUpdate(); }); } };
   addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
+  addEventListener("resize", onScroll);
+  new IntersectionObserver(([e]) => hero.toggleAttribute("data-offscreen", !e.isIntersecting)).observe(hero);
+  frameUpdate();
+
+  /* mobile menu */
+  const setMenu = (open) => { menu.hidden = !open; menuBtn.setAttribute("aria-expanded", open); menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu"); };
+  menuBtn.addEventListener("click", () => setMenu(menu.hidden));
+  menu.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
 
   /* ---------- header mute + install copy ---------- */
   const muteBtn = $("#mute");
@@ -338,10 +365,15 @@
   }
 
   /* ---------- install tabs, copy buttons ---------- */
+  const ind = $("#tab-ind");
+  const moveInd = () => { const t = $("#install-tabs [aria-selected=true]"); if (t) { ind.style.width = t.offsetWidth + "px"; ind.style.transform = `translateX(${t.offsetLeft}px)`; } };
   $$("#install-tabs [role=tab]").forEach((tab) => tab.addEventListener("click", () => {
     $$("#install-tabs [role=tab]").forEach((t) => t.setAttribute("aria-selected", t === tab));
     $$("[data-panel]").forEach((p) => (p.hidden = p.dataset.panel !== tab.dataset.tab));
+    moveInd();
   }));
+  moveInd(); addEventListener("resize", moveInd);
+  if (document.fonts) document.fonts.ready.then(moveInd);
   $$(".copy-text").forEach((b) => b.addEventListener("click", async () => { await copyText($("pre", b.closest(".codewin")).innerText); flashDone(b, "Copied"); }));
 
   /* ---------- go ---------- */
