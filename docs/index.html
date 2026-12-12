@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>apsoundly: UI sound effects for the web</title>
+  <meta name="description" content="37 UI sounds (clicks, hovers, success, errors, notifications) synthesized with Web Audio. No audio files, no dependencies, about 6 KB gzipped. For vanilla JS, React and Next.js.">
+  <meta property="og:title" content="apsoundly: UI sound effects for the web">
+  <meta property="og:description" content="Give every click a voice. 37 synthesized UI sounds, no audio files, no dependencies.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0a0a10">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0a10'/%3E%3Cg fill='%23a78bfa'%3E%3Crect x='5' y='13' width='3' height='6' rx='1.5'/%3E%3Crect x='10' y='8' width='3' height='16' rx='1.5'/%3E%3Crect x='15' y='4' width='3' height='24' rx='1.5' fill='%2322d3ee'/%3E%3Crect x='20' y='9' width='3' height='14' rx='1.5'/%3E%3Crect x='25' y='13' width='3' height='6' rx='1.5'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#sounds">Skip to the sounds</a>
+
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="brand" href="#" aria-label="apsoundly home">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><g><rect x="3" y="12" width="3.4" height="8" rx="1.7"/><rect x="8.8" y="7" width="3.4" height="18" rx="1.7"/><rect x="14.6" y="3" width="3.4" height="26" rx="1.7" class="hot"/><rect x="20.4" y="8" width="3.4" height="16" rx="1.7"/><rect x="26.2" y="12" width="3.4" height="8" rx="1.7"/></g></svg>
+        <span>apsoundly</span>
+      </a>
+      <nav class="links" aria-label="Sections">
+        <a href="#sounds">Sounds</a><a href="#packs">Packs</a><a href="#playground">Playground</a><a href="#install">Install</a><a href="#api">API</a>
+      </nav>
+      <div class="controls">
+        <label class="vol" title="Volume"><span class="sr">Volume</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="volume" type="range" min="0" max="100" step="1" value="60" data-sound="off">
+        </label>
+        <button id="mute" class="icon-btn" type="button" data-sound="off" aria-pressed="true" aria-label="Turn sounds off">
+          <svg id="mute-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg id="mute-off" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <a class="gh" href="https://github.com/apreezofficial/apsoundly" aria-label="apsoundly on GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="wrap hero-in">
+        <p class="eyebrow"><span class="dot"></span> UI sound effects for the web</p>
+        <h1>Give every click a <span class="grad">voice.</span></h1>
+        <p class="lede">Clicks, hovers, success, errors and notifications. <strong id="count">37</strong> sounds synthesized in the browser with Web Audio. No audio files, no dependencies, about 6&nbsp;KB gzipped.</p>
+        <div class="cta">
+          <button id="play-hero" class="btn primary" type="button" data-sound="off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> Play a sound</button>
+          <a class="btn ghost" href="#install">Get started</a>
+          <div class="chip" data-copy="npm i github:apreezofficial/apsoundly"><code>npm i github:apreezofficial/apsoundly</code><button type="button" class="copy" data-sound="off" aria-label="Copy install command"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+        </div>
+
+        <div class="scope" aria-hidden="true">
+          <canvas id="hero-canvas"></canvas>
+          <div class="scope-label"><span id="scope-name">success</span><span id="scope-pack" class="muted">Classic</span></div>
+        </div>
+        <p class="story">Built after repeating the same click, hover and success sounds across 6 or 7 projects.</p>
+      </div>
+    </section>
+
+    <!-- Sounds -->
+    <section id="sounds" class="sec">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="kicker">The catalog</p>
+          <h2>Every sound, with its real waveform.</h2>
+          <p class="sub">Tap any card to hear it. Each waveform is rendered from the actual sound, so what you see is what you get. Switch the <a href="#packs">pack</a> to hear all of them in a different voice.</p>
+        </header>
+        <div class="toolbar">
+          <div id="filters" class="filters" role="tablist" aria-label="Filter by category"></div>
+          <label class="search"><span class="sr">Search sounds</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input id="search" type="search" placeholder="Search sounds" autocomplete="off" data-sound="off">
+          </label>
+        </div>
+        <div id="grid" class="grid" aria-live="polite"></div>
+        <p id="empty" class="empty" hidden>No sound matches that. Try another word.</p>
+      </div>
+    </section>
+
+    <!-- Packs -->
+    <section id="packs" class="sec alt">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="kicker">Sound packs</p>
+          <h2>One switch changes the whole app's voice.</h2>
+          <p class="sub">A pack re-colours every sound at once: pitch, length, loudness and waveform. <code>sounds.setPack("soft")</code> and you are done.</p>
+        </header>
+        <div id="packs-grid" class="packs" role="radiogroup" aria-label="Sound pack"></div>
+      </div>
+    </section>
+
+    <!-- Playground -->
+    <section id="playground" class="sec">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="kicker">Zero wiring</p>
+          <h2>Add one line. Every control gets a sound.</h2>
+          <p class="sub">The panel below has no sound code in it. <code>sounds.attach()</code> listens for presses, and <code>data-sound</code> attributes pick a specific sound. Try the controls, then turn hover sounds on.</p>
+        </header>
+
+        <div class="lab">
+          <div class="panel" id="lab">
+            <div class="panel-bar">
+              <span class="panel-title">Live demo</span>
+              <label class="switch-row"><span>Hover sounds</span>
+                <button id="hover-toggle" class="switch" type="button" role="switch" aria-checked="false" data-sound="off" aria-label="Hover sounds"><span></span></button>
+              </label>
+            </div>
+
+            <div class="demo-grid">
+              <div class="demo-card">
+                <h3>Shop</h3>
+                <div class="shop">
+                  <div class="item"><span class="swatch"></span><div><strong>Jollof rice</strong><small>GH&#8373;120.00</small></div></div>
+                  <div class="row">
+                    <div class="stepper" role="group" aria-label="Quantity">
+                      <button type="button" data-sound="tick" aria-label="Fewer" id="qty-minus">&minus;</button>
+                      <output id="qty">1</output>
+                      <button type="button" data-sound="tick" aria-label="More" id="qty-plus">+</button>
+                    </div>
+                    <button type="button" class="btn small" data-sound="add" id="add-cart">Add to cart</button>
+                  </div>
+                  <div class="row">
+                    <button type="button" class="btn small ghost" data-sound="remove" id="remove-cart">Remove</button>
+                    <button type="button" class="btn small primary" data-sound="cash" id="pay">Pay now</button>
+                  </div>
+                  <p class="cart" id="cart">Cart: empty</p>
+                </div>
+              </div>
+
+              <div class="demo-card">
+                <h3>Form feedback</h3>
+                <form id="form" class="form" novalidate>
+                  <label class="sr" for="email">Email</label>
+                  <input id="email" type="email" placeholder="you@example.com" autocomplete="off" data-sound="off">
+                  <button type="submit" class="btn small primary" data-sound="off">Subscribe</button>
+                </form>
+                <p class="hint" id="form-msg">Try a bad email, then a good one.</p>
+                <label class="sr" for="typing">Type here</label>
+                <textarea id="typing" rows="2" placeholder="Type here to hear keystrokes" data-sound="off"></textarea>
+              </div>
+
+              <div class="demo-card">
+                <h3>Switches &amp; tabs</h3>
+                <div class="switch-list">
+                  <label class="switch-row"><span>Dark mode</span><button type="button" class="switch" role="switch" aria-checked="false" data-switch aria-label="Dark mode" data-sound="off"><span></span></button></label>
+                  <label class="switch-row"><span>Notifications</span><button type="button" class="switch" role="switch" aria-checked="true" data-switch aria-label="Notifications" data-sound="off"><span></span></button></label>
+                </div>
+                <div class="tabs" role="tablist" aria-label="Demo tabs">
+                  <button type="button" role="tab" aria-selected="true" data-sound="tap">Overview</button>
+                  <button type="button" role="tab" aria-selected="false" data-sound="tap">Orders</button>
+                  <button type="button" role="tab" aria-selected="false" data-sound="tap">Reports</button>
+                </div>
+                <div class="row wrap-row">
+                  <button type="button" class="btn small ghost" id="lock" data-sound="off" aria-pressed="false">Lock</button>
+                  <button type="button" class="btn small ghost" data-sound="scan">Scan barcode</button>
+                  <button type="button" class="btn small ghost" data-sound="coin">+10 points</button>
+                </div>
+              </div>
+
+              <div class="demo-card">
+                <h3>Notifications</h3>
+                <div class="row wrap-row">
+                  <button type="button" class="btn small ghost" data-sound="notify">Notify</button>
+                  <button type="button" class="btn small ghost" data-sound="received">Message in</button>
+                  <button type="button" class="btn small ghost" data-sound="message">Send</button>
+                  <button type="button" class="btn small ghost" data-sound="newOrder">New order</button>
+                  <button type="button" class="btn small ghost" data-sound="bell">Order ready</button>
+                  <button type="button" class="btn small ghost" data-sound="delivery">Delivered</button>
+                </div>
+                <div class="row wrap-row">
+                  <button type="button" class="btn small ghost" id="open-modal" data-sound="open">Open panel</button>
+                  <button type="button" class="btn small ghost" data-sound="swipe">Swipe away</button>
+                  <button type="button" class="btn small ghost" data-sound="warning">Warn</button>
+                  <button type="button" class="btn small ghost" data-sound="error">Fail</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="code-side">
+            <p class="code-title">The whole integration</p>
+<pre><code><span class="c">// 1. once, anywhere</span>
+import { sounds } from "apsoundly";
+sounds.attach({ hover: true });
+
+<span class="c">// 2. pick sounds in your markup</span>
+&lt;button data-sound="add"&gt;Add to cart&lt;/button&gt;
+&lt;button data-sound="off"&gt;Silent&lt;/button&gt;
+&lt;a data-sound-hover="tick"&gt;Menu&lt;/a&gt;
+
+<span class="c">// 3. or play from code</span>
+sounds.play("success");</code></pre>
+            <p class="note">Every plain button and link already clicks. Text fields stay quiet on purpose. Touch screens never play hover sounds.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Install -->
+    <section id="install" class="sec alt">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="kicker">Install</p>
+          <h2>Pick your stack. It takes a minute.</h2>
+        </header>
+        <div class="tabs big" role="tablist" aria-label="Install options" id="install-tabs">
+          <button type="button" role="tab" aria-selected="true" data-tab="react" data-sound="tap">React</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="next" data-sound="tap">Next.js</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="js" data-sound="tap">Vanilla JS</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="cdn" data-sound="tap">CDN, no build</button>
+        </div>
+
+        <div class="codebox" data-panel="react">
+          <div class="codehead"><span>React</span><button class="copy-text" type="button" data-sound="off">Copy</button></div>
+<pre><code>npm i github:apreezofficial/apsoundly
+
+<span class="c">// Anywhere near the root</span>
+import { SoundsProvider, SoundToggle, useSounds } from "apsoundly/react";
+
+export default function App() {
+  return (
+    &lt;SoundsProvider attach={{ hover: true }}&gt;
+      &lt;Checkout /&gt;
+      &lt;SoundToggle className="mute" /&gt;
+    &lt;/SoundsProvider&gt;
+  );
+}
+
+function Checkout() {
+  const sounds = useSounds();
+  return &lt;button onClick={() =&gt; sounds.play("success")}&gt;Pay&lt;/button&gt;;
+}</code></pre>
+        </div>
+
+        <div class="codebox" data-panel="next" hidden>
+          <div class="codehead"><span>Next.js (App Router)</span><button class="copy-text" type="button" data-sound="off">Copy</button></div>
+<pre><code>npm i github:apreezofficial/apsoundly
+
+<span class="c">// app/layout.tsx, a Server Component. The React entry is already marked "use client".</span>
+import { SoundsProvider } from "apsoundly/react";
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    &lt;html lang="en"&gt;
+      &lt;body&gt;
+        &lt;SoundsProvider&gt;{children}&lt;/SoundsProvider&gt;
+      &lt;/body&gt;
+    &lt;/html&gt;
+  );
+}
+
+<span class="c">// any client component</span>
+"use client";
+import { useSounds, useMuted } from "apsoundly/react";</code></pre>
+        </div>
+
+        <div class="codebox" data-panel="js" hidden>
+          <div class="codehead"><span>Vanilla JS / any framework</span><button class="copy-text" type="button" data-sound="off">Copy</button></div>
+<pre><code>npm i github:apreezofficial/apsoundly
+
+import { sounds, createSounds } from "apsoundly";
+
+sounds.attach();                  <span class="c">// every button and link clicks</span>
+sounds.play("success");           <span class="c">// or play on demand</span>
+sounds.setPack("soft");           <span class="c">// classic | soft | crisp | retro | glass | wood</span>
+sounds.setVolume(0.4);
+sounds.mute();                    <span class="c">// remembered across visits</span>
+
+<span class="c">// your own sound, same helpers as the built-ins</span>
+sounds.register("levelDone", {
+  category: "games",
+  run: (e) =&gt; { e.tone({ f: 523, d: 0.12 }); e.tone({ f: 784, t: 0.1, d: 0.3 }); },
+});</code></pre>
+        </div>
+
+        <div class="codebox" data-panel="cdn" hidden>
+          <div class="codehead"><span>CDN (one script tag)</span><button class="copy-text" type="button" data-sound="off">Copy</button></div>
+<pre><code>&lt;script src="https://cdn.jsdelivr.net/gh/apreezofficial/apsoundly@main/dist/apsoundly.global.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  const sounds = Apsoundly.createSounds();
+  sounds.attach({ hover: true });       <span class="c">// buttons and links now click</span>
+  document.querySelector("#save").onclick = () =&gt; sounds.play("success");
+&lt;/script&gt;</code></pre>
+        </div>
+
+        <ul class="facts">
+          <li><strong>~6 KB</strong> gzipped, tree-shakeable</li>
+          <li><strong>0</strong> dependencies, <strong>0</strong> audio files</li>
+          <li><strong>SSR-safe:</strong> nothing touches the browser until you play</li>
+          <li><strong>TypeScript</strong> types included</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- API -->
+    <section id="api" class="sec">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="kicker">API</p>
+          <h2>Small surface, no surprises.</h2>
+        </header>
+        <div class="table-wrap">
+          <table class="api">
+            <thead><tr><th>Call</th><th>What it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>createSounds(options?)</code></td><td>A player. Options: <code>volume</code>, <code>muted</code>, <code>pack</code>, <code>persist</code>, <code>storageKey</code>, <code>throttleMs</code>, <code>context</code>.</td></tr>
+              <tr><td><code>sounds.play(name, { volume, pitch, delay }?)</code></td><td>Play a sound. Returns <code>false</code> if skipped: muted, unknown, throttled, or the browser has not unlocked audio yet.</td></tr>
+              <tr><td><code>sounds.attach(root?, { click, hover, keyboard, selector }?)</code></td><td>Give every control a sound with no markup changes. Returns a function that detaches it.</td></tr>
+              <tr><td><code>mute() / unmute() / toggleMuted() / isMuted()</code></td><td>The mute switch. Saved in <code>localStorage</code>.</td></tr>
+              <tr><td><code>setVolume(0..1) / getVolume()</code></td><td>Master volume.</td></tr>
+              <tr><td><code>setPack(name) / getPack()</code></td><td>Switch the sound pack. Throws on an unknown name.</td></tr>
+              <tr><td><code>register(name, { run, category?, label?, description? })</code></td><td>Add your own sound, built from <code>tone</code>, <code>bell</code> and <code>noise</code>.</td></tr>
+              <tr><td><code>list() / has(name)</code></td><td>Every sound with its category and description.</td></tr>
+              <tr><td><code>speak(text)</code></td><td>Read text aloud with the browser voice. Respects mute.</td></tr>
+              <tr><td><code>subscribe(fn)</code></td><td>Be told when mute, volume or pack change. Works with <code>useSyncExternalStore</code>.</td></tr>
+              <tr><td><code>unlock() / destroy()</code></td><td>Allow audio from a gesture / release the audio context.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="attrs">
+          <div><code>data-sound="off"</code><span>silence this control (or everything inside it)</span></div>
+          <div><code>data-sound="success"</code><span>play a specific sound instead of the click</span></div>
+          <div><code>data-sound-hover="tick"</code><span>choose the hover sound, or <code>off</code></span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <div class="brand small"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><g><rect x="3" y="12" width="3.4" height="8" rx="1.7"/><rect x="8.8" y="7" width="3.4" height="18" rx="1.7"/><rect x="14.6" y="3" width="3.4" height="26" rx="1.7" class="hot"/><rect x="20.4" y="8" width="3.4" height="16" rx="1.7"/><rect x="26.2" y="12" width="3.4" height="8" rx="1.7"/></g></svg><span>apsoundly</span></div>
+      <p>MIT licensed. Built after repeating the same sounds in 6 or 7 projects.</p>
+      <p><a href="https://github.com/apreezofficial/apsoundly">GitHub</a> &middot; <a href="https://github.com/apreezofficial/apsoundly#readme">Docs</a> &middot; <a href="https://github.com/apreezofficial/apsoundly/issues">Issues</a></p>
+    </div>
+  </footer>
+
+  <!-- Demo modal -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h3 id="modal-title">A panel opened</h3>
+      <p>That was the <code>open</code> sound. Closing plays <code>close</code>.</p>
+      <button id="close-modal" type="button" class="btn small primary" data-sound="close">Close</button>
+    </div>
+  </div>
+
+  <div id="now" class="now" role="status" aria-live="polite" hidden></div>
+
+  <script src="apsoundly.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
