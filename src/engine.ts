@@ -128,6 +128,22 @@ export function createSounds(options: SoundsOptions = {}): Sounds {
     } catch { /* corrupt value: ignore */ }
   };
 
+  // iPhones mute Web Audio when the ringer switch is on silent. Playing a silent <audio> element (and asking for the "playback" audio session)
+  // moves the page onto the media channel, so sounds are heard like music is. Must start inside a tap.
+  let keepAlive: HTMLAudioElement | null = null;
+  const silentSwitchFix = () => {
+    if (typeof window === "undefined" || typeof navigator === "undefined") return;
+    try { const as = (navigator as unknown as { audioSession?: { type: string } }).audioSession; if (as) as.type = "playback"; } catch { /* unsupported */ }
+    if (keepAlive || typeof Audio === "undefined") return;
+    try {
+      const a = new Audio("data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==");
+      a.loop = true; a.volume = 0.01; a.setAttribute("playsinline", ""); a.preload = "auto";
+      keepAlive = a;
+      const r = a.play() as Promise<void> | undefined;
+      if (r && typeof r.catch === "function") r.catch(() => { keepAlive = null; });
+    } catch { keepAlive = null; }
+  };
+
   const audio = (): BaseAudioContext | null => {
     if (ctx) return ctx;
     if (typeof window === "undefined") return null;
@@ -228,6 +244,7 @@ export function createSounds(options: SoundsOptions = {}): Sounds {
           src.connect(c.destination);
           src.start(0);
         } catch { /* nothing to prime */ }
+        silentSwitchFix();
       }
     },
     status() {
@@ -284,7 +301,7 @@ export function createSounds(options: SoundsOptions = {}): Sounds {
     },
     destroy() {
       if (ctx && owned && "close" in ctx) void (ctx as AudioContext).close().catch(() => {});
-      if (owned) { ctx = null; master = null; masterFor = null; unlocked = false; primed = null; }
+      if (owned) { ctx = null; master = null; masterFor = null; unlocked = false; primed = null; if (keepAlive) { try { keepAlive.pause(); } catch { /* ignore */ } keepAlive = null; } }
       last.clear();
     },
   };

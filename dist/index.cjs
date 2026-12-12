@@ -237,6 +237,30 @@ function createSounds(options = {}) {
     } catch {
     }
   };
+  let keepAlive = null;
+  const silentSwitchFix = () => {
+    if (typeof window === "undefined" || typeof navigator === "undefined") return;
+    try {
+      const as = navigator.audioSession;
+      if (as) as.type = "playback";
+    } catch {
+    }
+    if (keepAlive || typeof Audio === "undefined") return;
+    try {
+      const a = new Audio("data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==");
+      a.loop = true;
+      a.volume = 0.01;
+      a.setAttribute("playsinline", "");
+      a.preload = "auto";
+      keepAlive = a;
+      const r = a.play();
+      if (r && typeof r.catch === "function") r.catch(() => {
+        keepAlive = null;
+      });
+    } catch {
+      keepAlive = null;
+    }
+  };
   const audio = () => {
     if (ctx) return ctx;
     if (typeof window === "undefined") return null;
@@ -338,6 +362,7 @@ function createSounds(options = {}) {
           src.start(0);
         } catch {
         }
+        silentSwitchFix();
       }
     },
     status() {
@@ -436,6 +461,13 @@ function createSounds(options = {}) {
         masterFor = null;
         unlocked = false;
         primed = null;
+        if (keepAlive) {
+          try {
+            keepAlive.pause();
+          } catch {
+          }
+          keepAlive = null;
+        }
       }
       last.clear();
     }
