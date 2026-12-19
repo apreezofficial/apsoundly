@@ -11,7 +11,7 @@
 - **Safe by default:** SSR-safe, respects the browser's audio-unlock rules, remembers the user's mute choice
 - **TypeScript** types included, and your own sounds can use the same building blocks as the built-in ones
 
-A landing page that lets you hear and see every sound lives in [`docs/`](docs). Run it with `npm run site`, or serve the folder on GitHub Pages.
+A landing page that lets you hear and see every sound lives in [`docs/`](docs), and the full documentation with live sound buttons is at [`docs/docs/`](docs/docs/). Run them with `npm run site` (http://localhost:4173, then open `/docs/`), or serve the folder on GitHub Pages.
 
 ## Install
 

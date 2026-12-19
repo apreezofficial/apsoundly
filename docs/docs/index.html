@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Docs: apsoundly</title>
+  <meta name="description" content="Install, quick start, React and Next.js setup, every sound, packs, custom sounds, the full API and troubleshooting for apsoundly.">
+  <meta property="og:title" content="apsoundly docs">
+  <meta property="og:description" content="Install, quick start, every sound, packs, custom sounds, the full API and troubleshooting.">
+  <meta property="og:image" content="https://apreezofficial.github.io/apsoundly/og.png">
+  <meta name="theme-color" content="#050816">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css?v=0.2.3">
+  <link rel="stylesheet" href="docs.css?v=1">
+</head>
+<body class="docs-body">
+  <a class="skip" href="#content">Skip to the docs</a>
+
+  <header class="nav" id="nav" data-tone="light">
+    <div class="nav-bg nav-bg-light" aria-hidden="true"></div>
+    <a class="brand" href="../" aria-label="apsoundly home">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><g><rect x="6" y="12" width="3" height="8" rx="1.5"/><rect x="11" y="7" width="3" height="18" rx="1.5"/><rect x="16" y="4" width="3" height="24" rx="1.5"/><rect x="21" y="9" width="3" height="14" rx="1.5"/><rect x="26" y="13" width="3" height="6" rx="1.5" opacity=".6"/></g></svg>
+      <span>apsoundly</span>
+    </a>
+    <nav class="nav-links" aria-label="Site">
+      <a href="../#library">Library</a><a href="./" aria-current="page">Docs</a><a href="../#api">API</a>
+    </nav>
+    <div class="nav-actions">
+      <button id="mute" class="mute" type="button" data-sound="off" aria-pressed="true" aria-label="Turn sounds off">
+        <svg id="mute-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg id="mute-off" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <a class="gh" href="https://github.com/apreezofficial/apsoundly"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg><span>GitHub</span></a>
+    </div>
+  </header>
+
+  <div class="docs-shell">
+    <aside class="docs-side" aria-label="Docs navigation">
+      <input id="find" type="search" placeholder="Find in the docs" aria-label="Find in the docs" class="docs-find" data-sound="off">
+      <nav id="toc">
+        <p class="side-h">Start</p>
+        <a href="#install">Install</a>
+        <a href="#quick">Quick start</a>
+        <a href="#react">React</a>
+        <a href="#nextjs">Next.js</a>
+        <a href="#markup">Choose sounds in markup</a>
+        <p class="side-h">Reference</p>
+        <a href="#sounds">The 37 sounds</a>
+        <a href="#packs">Sound packs</a>
+        <a href="#api">API</a>
+        <a href="#attach">attach() options</a>
+        <a href="#custom">Your own sounds</a>
+        <a href="#buffer">Render to a buffer</a>
+        <p class="side-h">Help</p>
+        <a href="#good">Good to know</a>
+        <a href="#trouble">No sound? Troubleshooting</a>
+        <a href="#dev">Develop and test</a>
+        <a href="#license">License</a>
+      </nav>
+    </aside>
+
+    <main id="content" class="docs-main">
+      <p class="docs-crumb">apsoundly / Docs</p>
+      <h1>apsoundly docs</h1>
+      <p class="docs-lede">Tiny, zero-dependency UI sound effects for the web. Clicks, hovers, success, errors, notifications and more, synthesized in the browser with Web Audio. No audio files, no dependencies, about 6 KB gzipped.</p>
+      <p class="docs-lede small">Created after repeating the same click, hover and success sounds across 6 or 7 projects. Write it once, install it everywhere.</p>
+
+      <section id="install" class="docs-sec">
+        <h2>Install</h2>
+        <p>The compiled package is in the repository, so there are no build tools to set up.</p>
+        <div class="codewin"><div class="codewin-bar"><span>terminal</span><button class="copy-text" type="button" data-sound="off">Copy</button></div>
+<pre><code>npm i github:apreezofficial/apsoundly</code></pre></div>
+        <p>Or add one script tag, for plain HTML:</p>
+        <div class="codewin"><div class="codewin-bar"><span>index.html</span><button class="copy-text" type="button" data-sound="off">Copy</button></div>
+<pre><code>&lt;script src="https://cdn.jsdelivr.net/gh/apreezofficial/apsoundly@main/dist/apsoundly.global.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  const sounds = Apsoundly.createSounds();
+  sounds.attach({ hover: true });                 <span class="c">// buttons and links now click and hover</span>
+  document.querySelector("#save").onclick = () =&gt; sounds.play("success");
+&lt;/script&gt;</code></pre></div>
+      </section>
+
+      <section id="quick" class="docs-sec">
+        <h2>Quick start</h2>
+        <p>Works in any framework. Import the shared player and call it:</p>
+        <div class="codewin"><div class="codewin-bar"><span>app.js</span><button class="copy-text" type="button" data-sound="off">Copy</button></div>
+<pre><code>import { sounds } from "apsoundly";
+
+sounds.attach();            <span class="c">// every button and link clicks</span>
+sounds.play("success");     <span class="c">// play on demand</span>
+sounds.setPack("soft");     <span class="c">// classic | soft | crisp | retro | glass | wood</span>
+sounds.setVolume(0.4);      <span class="c">// 0 to 1</span>
+sounds.mute();              <span class="c">// remembered across visits</span></code></pre></div>
+        <div class="try-row" role="group" aria-label="Try the sounds">
+          <span>Try it:</span>
+          <button type="button" class="try-btn" data-try="click" data-sound="off">Click</button>
+          <button type="button" class="try-btn" data-try="success" data-sound="off">Success</button>
+          <button type="button" class="try-btn" data-try="error" data-sound="off">Error</button>
+          <button type="button" class="try-btn" data-try="notify" data-sound="off">Notify</button>
+        </div>
+      </section>
+
+      <section id="react" class="docs-sec">
+        <h2>React</h2>
+        <p>Wrap your app once. Hooks and the <code>SoundToggle</code> button share one player.</p>
+        <div class="codewin"><div class="codewin-bar"><span>App.tsx</span><button class="copy-text" type="button" data-sound="off">Copy</button></div>
+<pre><code>import { SoundsProvider, SoundToggle, useSounds } from "apsoundly/react";
+
+export default function App() {
+  return (
+    &lt;SoundsProvider attach={{ hover: true }}&gt;
+      &lt;Checkout /&gt;
+      &lt;SoundToggle className="mute" /&gt;
+    &lt;/SoundsProvider&gt;
+  );
+}
+
+function Checkout() {
+  const sounds = useSounds();
+  return &lt;button onClick={() =&gt; sounds.play("success")}&gt;Pay&lt;/button&gt;;
+}</code></pre></div>
+        <p>Hooks: <code>useSounds()</code>, <code>useMuted()</code>, <code>useVolume()</code>, <code>usePack()</code>. <code>SoundToggle</code> is an unstyled, accessible mute button you can restyle.</p>
+      </section>
+
+      <section id="nextjs" class="docs-sec">
+        <h2>Next.js (App Router)</h2>
+        <p><code>apsoundly/react</code> is already marked <code>"use client"</code>, so you can use it straight from a Server Component layout.</p>
+        <div class="codewin"><div class="codewin-bar"><span>app/layout.tsx</span><button class="copy-text" type="button" data-sound="off">Copy</button></div>
+<pre><code>import { SoundsProvider } from "apsoundly/react";
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    &lt;html lang="en"&gt;
+      &lt;body&gt;
+        &lt;SoundsProvider&gt;{children}&lt;/SoundsProvider&gt;
+      &lt;/body&gt;
+    &lt;/html&gt;
+  );
+}</code></pre></div>
+      </section>
+
+      <section id="markup" class="docs-sec">
+        <h2>Choose sounds in your markup</h2>
+        <p><code>attach()</code> needs no changes to your HTML. Use attributes when a control should sound different.</p>
+        <div class="codewin"><div class="codewin-bar"><span>index.html</span><button class="copy-text" type="button" data-sound="off">Copy</button></div>
+<pre><code>&lt;button&gt;Save&lt;/button&gt;                              <span class="c">&lt;!-- plays "click" --&gt;</span>
+&lt;button data-sound="add"&gt;Add to cart&lt;/button&gt;      <span class="c">&lt;!-- plays "add" --&gt;</span>
+&lt;button data-sound="off"&gt;Silent&lt;/button&gt;           <span class="c">&lt;!-- no sound --&gt;</span>
+&lt;nav data-sound="off"&gt; ... &lt;/nav&gt;                  <span class="c">&lt;!-- silences everything inside --&gt;</span>
+&lt;a href="/menu" data-sound-hover="tick"&gt;Menu&lt;/a&gt;   <span class="c">&lt;!-- its own hover sound (needs { hover: true }) --&gt;</span></code></pre></div>
+        <ul class="docs-list">
+          <li>Text fields are left quiet on purpose.</li>
+          <li>Hover sounds never play on touch screens.</li>
+          <li>Keyboard users hear the click sound on Enter and Space.</li>
+        </ul>
+      </section>
+
+      <section id="sounds" class="docs-sec">
+        <h2>The 37 sounds</h2>
+        <p>Every name here is a valid argument to <code>play()</code>. Press a name to hear it.</p>
+        <div class="sound-groups" id="sound-groups"></div>
+      </section>
+
+      <section id="packs" class="docs-sec">
+        <h2>Sound packs</h2>
+        <p>A pack re-colours the whole catalog (pitch, length, loudness and waveform) with one call.</p>
+        <div class="codewin"><div class="codewin-bar"><span>app.js</span><button class="copy-text" type="button" data-sound="off">Copy</button></div>
+<pre><code>sounds.setPack("soft");
+sounds.getPack();          <span class="c">// "soft"</span></code></pre></div>
+        <table class="docs-table"><thead><tr><th>Pack</th><th>Feel</th><th>Try</th></tr></thead><tbody>
+          <tr><td><code>classic</code></td><td>The original set: bright, friendly and a little retro.</td><td><button class="pack-try" data-pack="classic" data-sound="off">Play success</button></td></tr>
+          <tr><td><code>soft</code></td><td>Rounded sine tones with a gentle fade-in. Easy on the ears for all-day apps.</td><td><button class="pack-try" data-pack="soft" data-sound="off">Play success</button></td></tr>
+          <tr><td><code>crisp</code></td><td>Higher, shorter and sharper. Snappy dashboards and tools.</td><td><button class="pack-try" data-pack="crisp" data-sound="off">Play success</button></td></tr>
+          <tr><td><code>retro</code></td><td>Pure square waves. Arcade and 8-bit flavour.</td><td><button class="pack-try" data-pack="retro" data-sound="off">Play success</button></td></tr>
+          <tr><td><code>glass</code></td><td>High, airy sines that ring a little longer.</td><td><button class="pack-try" data-pack="glass" data-sound="off">Play success</button></td></tr>
+          <tr><td><code>wood</code></td><td>Low, short and warm. Feels like tapping a desk.</td><td><button class="pack-try" data-pack="wood" data-sound="off">Play success</button></td></tr>
+        </tbody></table>
+      </section>
+
+      <section id="api" class="docs-sec">
+        <h2>API</h2>
+        <p>Create your own player with options, or use the shared <code>sounds</code> instance.</p>
+        <div class="codewin"><div class="codewin-bar"><span>options</span><button class="copy-text" type="button" data-sound="off">Copy</button></div>
+<pre><code>const sounds = createSounds({ volume: 0.55, pack: "classic", persist: true, storageKey: "apsoundly", throttleMs: 35 });</code></pre></div>
+        <dl class="api docs-api">
+          <div><dt><code>play(name, { volume, pitch, delay }?)</code></dt><dd>Play a sound. Returns <code>false</code> if it was skipped: muted, unknown name, throttled, or audio not unlocked yet.</dd></div>
+          <div><dt><code>attach(root?, options?)</code></dt><dd>Give controls sounds. Returns a function that detaches it.</dd></div>
+          <div><dt><code>mute()</code> / <code>unmute()</code> / <code>toggleMuted()</code> / <code>isMuted()</code></dt><dd>The mute switch, saved in <code>localStorage</code>.</dd></div>
+          <div><dt><code>setVolume(0..1)</code> / <code>getVolume()</code></dt><dd>Master volume.</dd></div>
+          <div><dt><code>setPack(name)</code> / <code>getPack()</code></dt><dd>Switch pack. Throws a clear error on an unknown name.</dd></div>
+          <div><dt><code>register(name, options)</code></dt><dd>Add your own sound (see below).</dd></div>
+          <div><dt><code>list()</code> / <code>has(name)</code></dt><dd>Every sound with its category and description, and whether a name exists.</dd></div>
+          <div><dt><code>speak(text)</code></dt><dd>Read text aloud with the browser voice. Respects mute.</dd></div>
+          <div><dt><code>subscribe(fn)</code></dt><dd>Be told when mute, volume or pack change. Works with <code>useSyncExternalStore</code>.</dd></div>
+          <div><dt><code>status()</code></dt><dd>What the player sees: support, audio state, mute, volume and pack. Use it to debug silence.</dd></div>
+          <div><dt><code>unlock()</code> / <code>destroy()</code></dt><dd>Allow audio from a gesture, or release the audio context.</dd></div>
+        </dl>
+      </section>
+
+      <section id="attach" class="docs-sec">
+        <h2><code>attach()</code> options</h2>
+        <table class="docs-table"><thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead><tbody>
+          <tr><td><code>click</code></td><td><code>true</code></td><td><code>true</code> plays the default click, <code>false</code> turns clicks off, or pass a sound name.</td></tr>
+          <tr><td><code>hover</code></td><td><code>false</code></td><td><code>true</code> plays <code>hover</code> on pointer enter, or pass a sound name. Mouse only.</td></tr>
+          <tr><td><code>keyboard</code></td><td><code>true</code></td><td>Play the click on Enter and Space for keyboard users.</td></tr>
+          <tr><td><code>selector</code></td><td>buttons, links, inputs, selects, and <code>[role=button]</code></td><td>Which elements count as controls.</td></tr>
+        </tbody></table>
+        <div class="codewin"><div class="codewin-bar"><span>app.js</span><button class="copy-text" type="button" data-sound="off">Copy</button></div>
+<pre><code>const stop = sounds.attach(document.querySelector("#menu"), { hover: "tick", click: "add" });
+stop();   <span class="c">// detach later</span></code></pre></div>
+      </section>
+
+      <section id="custom" class="docs-sec">
+        <h2>Your own sounds</h2>
+        <p>Register a sound from the same building blocks as the built-in ones. It follows the active pack automatically.</p>
+        <div class="codewin"><div class="codewin-bar"><span>levelDone.js</span><button class="copy-text" type="button" data-sound="off">Copy</button></div>
+<pre><code>sounds.register("levelDone", {
+  category: "games",
+  label: "Level done",
+  description: "Two rising notes.",
+  run: (e) =&gt; {
+    e.tone({ f: 523, d: 0.12 });                          <span class="c">// frequency, duration</span>
+    e.tone({ f: 784, t: 0.1, d: 0.3, type: "triangle" }); <span class="c">// t = start offset</span>
+    e.bell(1568, 0.25, 0.8);                              <span class="c">// struck-metal bell</span>
+    e.noise({ from: 300, to: 3000, d: 0.2 });             <span class="c">// swept noise</span>
+  },
+});
+sounds.play("levelDone");</code></pre></div>
+        <p>Categories: <code>clicks</code>, <code>hover</code>, <code>feedback</code>, <code>notifications</code>, <code>motion</code>, <code>commerce</code>, <code>games</code>, <code>security</code>. A sound that throws an error is skipped, so it can never break the page.</p>
+      </section>
+
+      <section id="buffer" class="docs-sec">
+        <h2>Render a sound to a buffer</h2>
+        <p>Pass your own context, for example an <code>OfflineAudioContext</code>, to render a sound without playing it. The landing page uses this to draw every waveform.</p>
+        <div class="codewin"><div class="codewin-bar"><span>render.js</span><button class="copy-text" type="button" data-sound="off">Copy</button></div>
+<pre><code>const ctx = new OfflineAudioContext(1, 22050, 22050);
+createSounds({ context: ctx, persist: false }).play("success");
+const buffer = await ctx.startRendering();</code></pre></div>
+      </section>
+
+      <section id="good" class="docs-sec">
+        <h2>Good to know</h2>
+        <ul class="docs-list">
+          <li><b>Browsers keep audio locked until the first tap or key press.</b> <code>attach()</code> and <code>SoundsProvider</code> unlock it for you. Before that, <code>play()</code> returns <code>false</code> instead of queuing sounds that would all fire at once.</li>
+          <li><b>Give users a way to mute.</b> Use <code>SoundToggle</code>, or <code>mute()</code>/<code>unmute()</code> from your own button. The choice is remembered.</li>
+          <li><b>Server rendering is safe.</b> Nothing touches <code>window</code> or the audio context until the first <code>play()</code>.</li>
+          <li><b>Overlapping sounds do not clip.</b> The output goes through a compressor, and the same sound is throttled (35 ms by default).</li>
+          <li><b>One player per page is the norm.</b> <code>import { sounds } from "apsoundly"</code> is a shared one, and the React hooks use it unless you pass a provider.</li>
+        </ul>
+      </section>
+
+      <section id="trouble" class="docs-sec">
+        <h2>No sound? Troubleshooting</h2>
+        <p>Ask the player what it sees:</p>
+        <div class="codewin"><div class="codewin-bar"><span>console</span><button class="copy-text" type="button" data-sound="off">Copy</button></div>
+<pre><code>sounds.status();
+<span class="c">// { supported: true, state: "running", unlocked: true, muted: false, volume: 0.55, pack: "classic" }</span></code></pre></div>
+        <table class="docs-table"><thead><tr><th>What you see</th><th>Why, and the fix</th></tr></thead><tbody>
+          <tr><td><code>state: "none"</code> or <code>unlocked: false</code></td><td>Nothing has been tapped yet. Browsers keep audio locked until a tap, click or key press. <code>attach()</code> and <code>SoundsProvider</code> unlock it for you.</td></tr>
+          <tr><td><code>state: "suspended"</code> or <code>"interrupted"</code></td><td>The browser has not allowed audio yet, or Safari paused it. Tap again.</td></tr>
+          <tr><td><code>muted: true</code></td><td>The user, or an earlier visit, muted it. It is saved in <code>localStorage</code>. Call <code>sounds.unmute()</code> or clear the <code>apsoundly</code> key.</td></tr>
+          <tr><td><code>volume: 0</code></td><td>The saved volume is zero. Call <code>sounds.setVolume(0.55)</code>.</td></tr>
+          <tr><td><code>supported: false</code></td><td>This browser has no Web Audio.</td></tr>
+          <tr><td>All fine, still silent</td><td><b>iPhone:</b> switch off the silent (ring) switch, since Web Audio follows it. Also check the device volume, that the tab is not muted, and Bluetooth output.</td></tr>
+        </tbody></table>
+      </section>
+
+      <section id="dev" class="docs-sec">
+        <h2>Develop and test</h2>
+        <div class="codewin"><div class="codewin-bar"><span>terminal</span><button class="copy-text" type="button" data-sound="off">Copy</button></div>
+<pre><code>npm install
+npm test          <span class="c"># vitest: engine, DOM binding, React bindings, built package</span>
+npm run build     <span class="c"># tsup: ESM, CJS, types and the browser bundle; copies it into docs/</span>
+npm run site      <span class="c"># serve the landing page on http://localhost:4173</span></code></pre></div>
+        <p>The built <code>dist/</code> is committed so that <code>npm i github:...</code> works without a build step. CI checks it is up to date.</p>
+      </section>
+
+      <section id="license" class="docs-sec">
+        <h2>License</h2>
+        <p>MIT. Use it in anything, commercial or not.</p>
+      </section>
+
+      <footer class="docs-foot">
+        <a href="../">Back to the landing page</a> · <a href="https://github.com/apreezofficial/apsoundly">GitHub</a> · <a href="https://github.com/apreezofficial/apsoundly/issues">Report an issue</a>
+      </footer>
+    </main>
+  </div>
+
+  <div id="now" class="now" role="status" aria-live="polite" hidden></div>
+  <script src="../apsoundly.js?v=0.2.3"></script>
+  <script src="docs.js?v=1"></script>
+</body>
+</html>
